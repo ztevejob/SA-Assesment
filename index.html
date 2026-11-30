@@ -297,6 +297,13 @@
             background: rgba(37, 99, 235, 0.12);
             color: var(--primary);
         }
+        .table-sub-meta {
+            display: block;
+            font-size: 10px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-top: 2px;
+        }
         .data-table tfoot td {
             background: var(--gray-bg);
             font-weight: 700;
@@ -958,7 +965,7 @@
                 <div style="background: var(--card); border: 1.5px solid var(--primary); padding: 12px; border-radius: 10px; text-align: center;">
                     <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">RATA-RATA CAPAIAN / FASE</div>
                     <div id="summaryAvgPerPhase" style="font-size: 18px; font-weight: 800; color: var(--primary); margin-top: 4px;">0.0 Poin</div>
-                    <div><span id="summaryAvgPctBadge" class="kpi-achievement-pill">0% Capaian</span></div>
+                    <div><span id="summaryAvgPctBadge" class="kpi-achievement-pill">0% Bobot Fase</span></div>
                 </div>
                 <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
                     <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">TOTAL SKOR KUMULATIF</div>
@@ -980,7 +987,7 @@
                     <canvas id="performanceChart"></canvas>
                 </div>
                 <div class="methodology-note">
-                    <strong>Catatan Perhitungan:</strong> Rata-rata capaian per fase dihitung dari total skor fase yang sudah dinilai pada periode berjalan dibagi jumlah fase aktif SA tersebut, dengan persentase capaian dibandingkan terhadap bobot maksimal masing-masing fase.
+                    <strong>Catatan Perhitungan:</strong> Rata-rata capaian per fase dihitung dari total skor fase yang sudah dinilai pada periode berjalan dibagi jumlah fase aktif SA tersebut, dengan persentase dibandingkan terhadap bobot maksimal masing-masing fase.
                 </div>
             </div>
 
@@ -1062,15 +1069,21 @@
         <div class="summary-container">
             <div style="background: var(--card); border: 1px solid var(--border); padding: 15px; border-radius: 10px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between;">
                 <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; flex: 1;">
-                    <div style="min-width: 170px;">
+                    <div style="min-width: 165px;">
                         <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">📅 Periode Laporan:</label>
                         <select id="allStoresMonthFilter" onchange="renderAllStoresDashboard()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--gray-bg); color: var(--text);">
+                        </select>
+                    </div>
+                    <div style="min-width: 215px;">
+                        <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">👤 Wilayah Pembinaan (Trainer):</label>
+                        <select id="allStoresTrainerFilter" onchange="renderAllStoresDashboard()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--gray-bg); color: var(--text);">
+                            <option value="all">Seluruh Wilayah Pembinaan</option>
                         </select>
                     </div>
                     <div style="min-width: 190px;">
                         <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">🏢 Filter Store:</label>
                         <select id="allStoresNameFilter" onchange="renderAllStoresDashboard()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--gray-bg); color: var(--text);">
-                            <option value="all">Seluruh Store Nasional</option>
+                            <option value="all">Seluruh Store</option>
                         </select>
                     </div>
                     <div>
@@ -1105,14 +1118,14 @@
                 <div style="background: var(--card); border: 1.5px solid var(--primary); padding: 12px; border-radius: 10px; text-align: center;">
                     <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">RATA-RATA CAPAIAN / FASE</div>
                     <div id="statNationalAvgOverall" style="font-size: 18px; font-weight: 800; color: var(--primary); margin-top: 4px;">0.0 Poin</div>
-                    <div><span id="statNationalPctBadge" class="kpi-achievement-pill">0% Capaian</span></div>
+                    <div><span id="statNationalPctBadge" class="kpi-achievement-pill">0% Bobot Fase</span></div>
                 </div>
             </div>
 
             <!-- LEADERBOARD TOP 10 STORE NASIONAL -->
             <div class="summary-card" style="margin: 0;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <h3 style="color: var(--primary); margin: 0;">🏆 10 Store dengan Rata-Rata Capaian per Fase Tertinggi</h3>
+                    <h3 style="color: var(--primary); margin: 0;">🏆 10 Store Capaian & Keaktifan Tertinggi</h3>
                     <button type="button" class="excel-btn" onclick="exportTableToExcel('nationalLeaderboardTableBody', 'Top10_Store_Nasional.xlsx')">📥 Unduh Excel</button>
                 </div>
                 <div class="table-responsive">
@@ -1121,8 +1134,8 @@
                             <tr>
                                 <th style="text-align: center;">Peringkat</th>
                                 <th>Nama Store</th>
-                                <th style="text-align: center;">SA Tuntas / Total</th>
-                                <th style="text-align: center;">Rata-Rata / Fase (SA Aktif)</th>
+                                <th style="text-align: center;">SA Tuntas (10/10) & Aktivitas</th>
+                                <th style="text-align: center;">Rata-Rata / Fase & Bobot Terilai</th>
                             </tr>
                         </thead>
                         <tbody id="nationalLeaderboardTableBody">
@@ -1131,7 +1144,7 @@
                     </table>
                 </div>
                 <div class="methodology-note">
-                    <strong>Catatan:</strong> Rata-rata capaian per fase dihitung dari SA yang sudah memiliki catatan coaching pada periode terpilih untuk menghindari distorsi fase yang belum berjalan.
+                    <strong>Catatan Peringkat Adil:</strong> Urutan peringkat menggabungkan persentase bobot fase terilai dengan cakupan keaktifan SA dan fase/sesi yang berjalan pada periode terpilih, sehingga store dengan sampel kecil tidak langsung menyalip store yang sudah lebih merata.
                 </div>
             </div>
 
@@ -1233,7 +1246,7 @@
                     <div style="background: var(--card); border: 1.5px solid var(--primary); padding: 12px; border-radius: 10px; text-align: center;">
                         <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">RATA-RATA CAPAIAN / FASE</div>
                         <div id="spKpiAvgScore" style="font-size: 18px; font-weight: 800; color: var(--primary); margin-top: 4px;">0.0 Poin</div>
-                        <div><span id="spKpiAvgPctBadge" class="kpi-achievement-pill">0% Capaian</span></div>
+                        <div><span id="spKpiAvgPctBadge" class="kpi-achievement-pill">0% Bobot Fase</span></div>
                     </div>
                     <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
                         <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">PROGRES TUNTAS</div>
@@ -1266,7 +1279,7 @@
                         </table>
                     </div>
                     <div class="methodology-note">
-                        <strong>Catatan:</strong> Rata-rata capaian per fase dihitung dari SA aktif pada periode berjalan dan dibaca berdampingan dengan persentase capaian bobot fase serta progres ketuntasan SA.
+                        <strong>Catatan:</strong> Rata-rata capaian per fase dihitung dari SA aktif pada periode berjalan dan dibaca berdampingan dengan persentase bobot fase terilai serta progres ketuntasan SA.
                     </div>
                 </div>
             </div>
@@ -1322,7 +1335,7 @@
                         <div style="font-weight: 700; color: var(--primary); font-size: 12px;">1. Ikhtisar Progres Nasional</div>
                     </div>
                     <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px;">
-                        <div style="font-weight: 700; color: var(--primary); font-size: 12px;">2. 10 Store Capaian Tertinggi</div>
+                        <div style="font-weight: 700; color: var(--primary); font-size: 12px;">2. 10 Store Capaian & Keaktifan Tertinggi</div>
                     </div>
                     <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px;">
                         <div style="font-weight: 700; color: var(--primary); font-size: 12px;">3. Indeks Rata-Rata per Fase</div>
@@ -1415,7 +1428,7 @@
         "M251 Digimap The Kings Shopping Centre", "M252 Digimap Binjai Mall", "M253 Digimap Plaza Surabaya", 
         "M254 Digimap Basko city Mall", "M255 Digimap Antasari Place", "M256 Digimap Lippo Plaza Lubuklinggau", 
         "M257 Digimap City Plaza Jatinegara", "M258 Digimap Lippo Plaza Manado", "M259 Digimap Jatinangor Town Square", 
-        "M260 Digimap Kudus Extention Mall", "M261 Digimap PIK Elang Laut", "M262 Digimap Suzuya Merdeka Square Siantar", 
+        "M260 Digimap Kudus Extension Mall", "M261 Digimap PIK Elang Laut", "M262 Digimap Suzuya Merdeka Square Siantar", 
         "M263 Digimap Citimall Sampit", "M264 Digimap Plaza Semanggi", "M265 Digimap Merr Street", 
         "M266 Digimap HIVE Harapan Indah", "M267 Digimap Mall Cijantung", "M268 Digimap Diana Mall Timika", 
         "M269 Digimap Tenth Avenue", "M270 Digimap Citimall Lahat", "M271 Digimap Mall Indramayu", 
@@ -1565,6 +1578,24 @@
         return rawTrainer ? String(rawTrainer).trim() : "";
     }
 
+    function getStoreTrainerLabel(storeName) {
+        const staff = masterEmployees.filter(emp => emp.store && emp.store.trim().toLowerCase() === storeName.toLowerCase());
+        if (staff.length > 0) {
+            const rawTr = extractRawTrainerFromEmp(staff[0]);
+            if (rawTr) return formatTrainerTeamLabel(rawTr);
+        }
+        return "Menunggu Penugasan";
+    }
+
+    function computeFairRankingScore(achPct, staffActive, totalStaff, evaluatedPhases, totalPhasesCount, sessionsCount) {
+        if (sessionsCount <= 0 || evaluatedPhases <= 0) return -1;
+        const staffRatio = totalStaff > 0 ? Math.min(1, staffActive / totalStaff) : 0.5;
+        const totalPossiblePhases = Math.max(1, (totalStaff > 0 ? totalStaff : 1) * totalPhasesCount);
+        const phaseRatio = Math.min(1, evaluatedPhases / totalPossiblePhases);
+        const coverageRatio = (staffRatio + phaseRatio) / 2;
+        return achPct * (0.4 + 0.6 * coverageRatio);
+    }
+
     function isDarkThemeActive() {
         return document.documentElement.getAttribute('data-theme') === 'dark';
     }
@@ -1664,7 +1695,7 @@
 
             const allStoresNameFilter = document.getElementById('allStoresNameFilter');
             if(allStoresNameFilter) {
-                allStoresNameFilter.innerHTML = `<option value="all">Seluruh Store Nasional</option>`;
+                allStoresNameFilter.innerHTML = `<option value="all">Seluruh Store</option>`;
                 combinedStores.forEach(st => {
                     allStoresNameFilter.innerHTML += `<option value="${st}">${st}</option>`;
                 });
@@ -1688,6 +1719,18 @@
                 });
                 if (prevTrainer && trainers.includes(prevTrainer)) {
                     trainerSelect.value = prevTrainer;
+                }
+            }
+
+            let natTrainerSelect = document.getElementById('allStoresTrainerFilter');
+            if (natTrainerSelect) {
+                let prevNatTr = natTrainerSelect.value;
+                natTrainerSelect.innerHTML = `<option value="all">Seluruh Wilayah Pembinaan</option>`;
+                trainers.forEach(tr => {
+                    natTrainerSelect.innerHTML += `<option value="${tr}">${tr}</option>`;
+                });
+                if (prevNatTr && trainers.includes(prevNatTr)) {
+                    natTrainerSelect.value = prevNatTr;
                 }
             }
 
@@ -2329,7 +2372,7 @@
                                 const val = ctx.raw || 0;
                                 const maxP = cachedPerfMaxNumbers[ctx.dataIndex] || 1;
                                 const pct = Math.round((val / maxP) * 100);
-                                return `Skor: ${val}/${maxP} Poin (${pct}% Capaian)`;
+                                return `Skor: ${val}/${maxP} Poin (${pct}% Bobot Fase)`;
                             }
                         }
                     },
@@ -2419,7 +2462,7 @@
                             label: (ctx) => {
                                 const pct = ctx.raw || 0;
                                 const avgPt = cachedPhaseAvgNumbers[ctx.dataIndex] || 0;
-                                return `${ctx.label}: ${avgPt.toFixed(1)} Poin (${pct}% Capaian)`;
+                                return `${ctx.label}: ${avgPt.toFixed(1)} Poin (${pct}% Bobot Fase)`;
                             }
                         }
                     },
@@ -2540,7 +2583,7 @@
                 <tr>
                     <td colspan="2">Rata-Rata Capaian / Fase Aktif (${completedCount}/${phaseKeys.length} Fase)</td>
                     <td style="text-align: center; color: var(--primary);">
-                        ${avgPerPhaseIndividual} Poin <span class="table-pct-pill">${avgPctIndividual}% Capaian</span>
+                        ${avgPerPhaseIndividual} Poin <span class="table-pct-pill">${avgPctIndividual}% Bobot Fase</span>
                     </td>
                     <td style="font-size: 11px; color: var(--text-secondary);">Total Kumulatif: ${finalCappedScore} / ${TOTAL_ALL_PHASES_MAX} Poin</td>
                 </tr>
@@ -2564,7 +2607,7 @@
         }
 
         document.getElementById('summaryAvgPerPhase').innerText = `${avgPerPhaseIndividual} Poin`;
-        document.getElementById('summaryAvgPctBadge').innerText = `${avgPctIndividual}% Capaian`;
+        document.getElementById('summaryAvgPctBadge').innerText = `${avgPctIndividual}% Bobot Fase`;
         document.getElementById('summaryTotalScore').innerText = `${finalCappedScore} / ${TOTAL_ALL_PHASES_MAX}`;
         document.getElementById('summaryCompletedPhases').innerText = `${completedCount} / ${phaseKeys.length}`;
 
@@ -2610,7 +2653,7 @@
                     <td style="font-weight: 600;">${empName}</td>
                     <td style="text-align: center;">${uniqueCompletedPhases} / ${phaseKeys.length}</td>
                     <td style="text-align: center; font-weight: 700; color: var(--primary);">
-                        ${avgPhaseSa} Poin <span class="table-pct-pill">${pctSa}%</span>
+                        ${avgPhaseSa} Poin <span class="table-pct-pill">${pctSa}% Bobot</span>
                     </td>
                     <td style="text-align: center; font-weight: 600;">${finalCappedKumulatif} Poin</td>
                     <td>${progressBadge}</td>
@@ -2650,14 +2693,7 @@
         allStores.forEach((storeName) => {
             let storeStaff = masterEmployees.filter(emp => emp.store && emp.store.trim().toLowerCase() === storeName.toLowerCase());
             let totalStaffCount = storeStaff.length;
-
-            let trainerTeam = "Menunggu Penugasan";
-            if (storeStaff.length > 0) {
-                let rawTrainer = extractRawTrainerFromEmp(storeStaff[0]);
-                if (rawTrainer) {
-                    trainerTeam = formatTrainerTeamLabel(rawTrainer);
-                }
-            }
+            let trainerTeam = getStoreTrainerLabel(storeName);
 
             let storeHistory = globalHistoryData.filter(item => {
                 let cleanDate = item.coachingDate ? item.coachingDate.slice(0, 10) : "";
@@ -2784,7 +2820,7 @@
                     <td style="font-weight: 600;">${row.storeName}</td>
                     <td style="text-align: center;">${row.totalStaffCount} SA</td>
                     <td style="text-align: center; font-weight: bold; color: var(--primary);">
-                        ${row.avgStorePerPhase.toFixed(1)} Poin <span class="table-pct-pill">${row.storeAchievementPct}%</span>
+                        ${row.avgStorePerPhase.toFixed(1)} Poin <span class="table-pct-pill">${row.storeAchievementPct}% Bobot</span>
                     </td>
                     <td>${barHtml}</td>
                     <td style="text-align: center;">
@@ -2806,7 +2842,7 @@
                     <td colspan="2">Rata-Rata Keseluruhan (${displayedRowsData.length} Store Ditampilkan)</td>
                     <td style="text-align: center;">${displayedTotalStaff} SA</td>
                     <td style="text-align: center; color: var(--primary);">
-                        ${kpiAvgPerPhase} Poin <span class="table-pct-pill">${kpiAchievementPct}% Capaian</span>
+                        ${kpiAvgPerPhase} Poin <span class="table-pct-pill">${kpiAchievementPct}% Bobot</span>
                     </td>
                     <td>${kpiProgressPct}% Tuntas (${displayedCompletedStaff}/${displayedTotalStaff} SA)</td>
                     <td></td>
@@ -2817,7 +2853,7 @@
         document.getElementById('spKpiStores').innerText = `${displayedRowsData.length} Store`;
         document.getElementById('spKpiStaff').innerText = `${displayedCompletedStaff} / ${displayedTotalStaff}`;
         document.getElementById('spKpiAvgScore').innerText = `${kpiAvgPerPhase} Poin`;
-        document.getElementById('spKpiAvgPctBadge').innerText = `${kpiAchievementPct}% Capaian`;
+        document.getElementById('spKpiAvgPctBadge').innerText = `${kpiAchievementPct}% Bobot Fase`;
         document.getElementById('spKpiCompliance').innerText = `${kpiProgressPct}%`;
 
         // Render Sub-Tab Rekap Progres Coaching Wilayah (Hanya jika Mode Admin Aktif)
@@ -2861,7 +2897,7 @@
                         <td style="text-align: center;">${data.totalStaff} SA</td>
                         <td style="text-align: center; color: var(--success); font-weight: bold;">${data.completedStaff} SA</td>
                         <td style="text-align: center; font-weight: bold;">
-                            ${avgPerPhaseStr} Poin <span class="table-pct-pill">${achPct}%</span>
+                            ${avgPerPhaseStr} Poin <span class="table-pct-pill">${achPct}% Bobot</span>
                         </td>
                         <td style="text-align: center; font-weight: bold; color: ${progressRate >= 80 ? 'var(--success)' : 'var(--primary)'};">${progressRate}% Tuntas</td>
                         <td style="text-align: center;">
@@ -2886,7 +2922,7 @@
                      `👤 Pembina Wilayah: *${name}*\n\n` +
                      `• Cakupan Wilayah: ${stores} Store | ${totalStaff} SA\n` +
                      `• Progres Tuntas: ${completedStaff} SA (${progressRate}%)\n` +
-                     `• Rata-Rata Capaian / Fase: ${avgPerPhase} Poin (${achPct}% Capaian)\n\n` +
+                     `• Rata-Rata Capaian / Fase: ${avgPerPhase} Poin (${achPct}% Bobot Fase)\n\n` +
                      `_Catatan: Rata-rata capaian per fase dihitung dari SA yang sudah mengikuti sesi pada periode berjalan._\n` +
                      `_Sales Associate Assessment_`;
 
@@ -2904,7 +2940,7 @@
             waText += `${idx + 1}. *${tr.name}*\n` +
                       `   • Cakupan Wilayah: ${tr.stores} Store | ${tr.totalStaff} SA\n` +
                       `   • Progres Tuntas: ${tr.completedStaff} SA (${tr.progressRate}%)\n` +
-                      `   • Rata-Rata Capaian / Fase: ${tr.avgPerPhase} Poin (${tr.achPct}% Capaian)\n\n`;
+                      `   • Rata-Rata Capaian / Fase: ${tr.avgPerPhase} Poin (${tr.achPct}% Bobot Fase)\n\n`;
         });
         waText += `_Catatan: Rata-rata capaian per fase dihitung dari SA aktif pada periode berjalan._\n` +
                   `_Sales Associate Assessment_`;
@@ -2974,16 +3010,22 @@
 
     function renderAllStoresDashboard() {
         const leaderboardTableBody = document.getElementById('nationalLeaderboardTableBody');
+        const selectedTrainer = (document.getElementById('allStoresTrainerFilter') && document.getElementById('allStoresTrainerFilter').value) || 'all';
         const searchVal = document.getElementById('allStoresNameFilter').value;
         const selectedStatus = document.getElementById('allStoresStatusFilter').value;
         const selectedMonthYear = document.getElementById('allStoresMonthFilter').value || new Date().toISOString().slice(0, 7);
 
         let fetchedStores = masterEmployees.map(item => item.store ? item.store.trim() : "");
         let allStores = [...new Set([...fetchedStores, ...additionalStores])].filter(Boolean);
+
+        if (selectedTrainer && selectedTrainer !== 'all') {
+            allStores = allStores.filter(store => getStoreTrainerLabel(store).toLowerCase() === selectedTrainer.toLowerCase());
+        }
         if (searchVal && searchVal !== 'all') {
             allStores = allStores.filter(store => store.toLowerCase() === searchVal.toLowerCase());
         }
 
+        const scopedStoreSet = new Set(allStores.map(s => s.toLowerCase()));
         let totalPhasesCount = Object.keys(phasesData).length;
         let completedStoresCount = 0, inProgressStoresCount = 0, unstartedStoresCount = 0, activeStoresCount = 0;
         let storeScoreArray = [];
@@ -2999,15 +3041,29 @@
                 return item.store && item.store.trim().toLowerCase() === storeName.toLowerCase() && itemMonth === selectedMonthYear && jenisSesi === "Coaching";
             });
 
-            let completedStaffCount = 0, totalAccumulatedPerStaff = 0, totalEvaluatedPhasesInStore = 0, totalActiveMaxInStore = 0;
+            let completedStaffCount = 0;
+            let activeStaffSet = new Set();
+            let totalSessionsCount = 0;
+            let totalAccumulatedPerStaff = 0;
+            let totalEvaluatedPhasesInStore = 0;
+            let totalActiveMaxInStore = 0;
 
             storeStaff.forEach(emp => {
                 let empHist = storeHistory.filter(item => item.staffName && item.staffName.toLowerCase() === emp.name.trim().toLowerCase());
                 let empPhaseScores = {};
-                empHist.forEach(h => { if (h.phaseName) empPhaseScores[h.phaseName] = Number(h.totalScore || 0); });
+                empHist.forEach(h => {
+                    if (h.phaseName) {
+                        empPhaseScores[h.phaseName] = Number(h.totalScore || 0);
+                        totalSessionsCount++;
+                    }
+                });
                 let uniquePhases = Object.keys(empPhaseScores).length;
                 let empScore = Object.values(empPhaseScores).reduce((a, b) => a + b, 0);
                 let empMaxSum = Object.keys(empPhaseScores).reduce((s, k) => s + (PHASE_MAX_MAP[k] || 0), 0);
+
+                if (uniquePhases > 0) {
+                    activeStaffSet.add(emp.name.trim().toLowerCase());
+                }
 
                 let cappedEmp = Math.min(empScore, TOTAL_ALL_PHASES_MAX);
                 if (uniquePhases > 0) {
@@ -3020,6 +3076,14 @@
 
             let avgStorePerPhase = totalEvaluatedPhasesInStore > 0 ? Number((totalAccumulatedPerStaff / totalEvaluatedPhasesInStore).toFixed(1)) : 0;
             let storeAchPct = totalActiveMaxInStore > 0 ? Math.round((totalAccumulatedPerStaff / totalActiveMaxInStore) * 100) : 0;
+            let fairRankScore = computeFairRankingScore(
+                storeAchPct,
+                activeStaffSet.size,
+                totalStaffCount,
+                totalEvaluatedPhasesInStore,
+                totalPhasesCount,
+                totalSessionsCount
+            );
 
             let statusTag = 'notstarted';
             if (storeHistory.length === 0) {
@@ -3036,10 +3100,28 @@
             if (storeHistory.length > 0) {
                 activeStoresCount++;
                 if (selectedStatus === 'all' || selectedStatus === statusTag) {
-                    storeScoreArray.push({ store: storeName, score: avgStorePerPhase, achPct: storeAchPct, staffDone: completedStaffCount, totalStaff: totalStaffCount });
+                    storeScoreArray.push({
+                        store: storeName,
+                        rankScore: fairRankScore,
+                        score: avgStorePerPhase,
+                        achPct: storeAchPct,
+                        staffDone: completedStaffCount,
+                        staffActive: activeStaffSet.size,
+                        sessionsCount: totalSessionsCount,
+                        totalStaff: totalStaffCount
+                    });
                 }
             } else if (selectedStatus === 'all' || selectedStatus === 'notstarted') {
-                storeScoreArray.push({ store: storeName, score: 0, achPct: 0, staffDone: 0, totalStaff: totalStaffCount });
+                storeScoreArray.push({
+                    store: storeName,
+                    rankScore: -1,
+                    score: 0,
+                    achPct: 0,
+                    staffDone: 0,
+                    staffActive: 0,
+                    sessionsCount: 0,
+                    totalStaff: totalStaffCount
+                });
             }
         });
 
@@ -3049,7 +3131,9 @@
 
         globalHistoryData.filter(item => {
             let cleanDate = item.coachingDate ? item.coachingDate.slice(0, 10) : "";
-            return cleanDate.slice(0, 7) === selectedMonthYear && (item.jenisSesi || "Coaching") === "Coaching";
+            let stLower = item.store ? item.store.trim().toLowerCase() : "";
+            let matchScope = (selectedTrainer === 'all' && searchVal === 'all') || scopedStoreSet.has(stLower);
+            return cleanDate.slice(0, 7) === selectedMonthYear && (item.jenisSesi || "Coaching") === "Coaching" && matchScope;
         }).forEach(item => {
             if (item.phaseName) {
                 let scVal = Number(item.totalScore || 0);
@@ -3096,27 +3180,34 @@
         if (phaseFootEl) {
             phaseFootEl.innerHTML = `
                 <tr>
-                    <td>Rata-Rata Keseluruhan Nasional / Fase</td>
+                    <td>Rata-Rata Keseluruhan / Fase</td>
                     <td style="text-align: center;">${TOTAL_ALL_PHASES_MAX} Poin (10 Fase)</td>
                     <td style="text-align: center; color: var(--primary);">${nationalAvgPerPhase} Poin / Fase</td>
-                    <td style="text-align: center; color: var(--primary);">${nationalPctOverall}% Capaian</td>
+                    <td style="text-align: center; color: var(--primary);">${nationalPctOverall}% Bobot Fase</td>
                 </tr>
             `;
         }
 
         document.getElementById('statNationalAvgOverall').innerText = `${nationalAvgPerPhase} Poin`;
-        document.getElementById('statNationalPctBadge').innerText = `${nationalPctOverall}% Capaian`;
+        document.getElementById('statNationalPctBadge').innerText = `${nationalPctOverall}% Bobot Fase`;
 
-        storeScoreArray.sort((a, b) => b.score - a.score);
+        storeScoreArray.sort((a, b) => {
+            if (b.rankScore !== a.rankScore) return b.rankScore - a.rankScore;
+            if (b.achPct !== a.achPct) return b.achPct - a.achPct;
+            return b.sessionsCount - a.sessionsCount;
+        });
         let top10TableHTML = "";
         storeScoreArray.slice(0, 10).forEach((item, idx) => {
             top10TableHTML += `
                 <tr>
                     <td style="text-align: center; font-weight: bold;">Peringkat ${idx + 1}</td>
                     <td style="font-weight: 600;">${item.store}</td>
-                    <td style="text-align: center;">${item.staffDone} / ${item.totalStaff} SA</td>
+                    <td style="text-align: center; font-weight: 600;">
+                        ${item.staffDone} / ${item.totalStaff} SA Tuntas
+                        <span class="table-sub-meta">SA Aktif: ${item.staffActive}/${item.totalStaff} • ${item.sessionsCount} Sesi</span>
+                    </td>
                     <td style="text-align: center; font-weight: bold; color: var(--primary);">
-                        ${item.score.toFixed(1)} Poin <span class="table-pct-pill">${item.achPct}%</span>
+                        ${item.score.toFixed(1)} Poin <span class="table-pct-pill">${item.achPct}% Bobot Fase</span>
                     </td>
                 </tr>
             `;
@@ -3162,15 +3253,29 @@
                 return item.store && item.store.trim().toLowerCase() === storeName.toLowerCase() && itemMonth === selectedMonthYear && jenisSesi === "Coaching";
             });
 
-            let completedStaffCount = 0, totalAccumulatedPerStaff = 0, totalEvaluatedPhasesInStore = 0, totalActiveMaxInStore = 0;
+            let completedStaffCount = 0;
+            let activeStaffSet = new Set();
+            let totalSessionsCount = 0;
+            let totalAccumulatedPerStaff = 0;
+            let totalEvaluatedPhasesInStore = 0;
+            let totalActiveMaxInStore = 0;
 
             storeStaff.forEach(emp => {
                 let empHist = storeHistory.filter(item => item.staffName && item.staffName.toLowerCase() === emp.name.trim().toLowerCase());
                 let empPhaseScores = {};
-                empHist.forEach(h => { if (h.phaseName) empPhaseScores[h.phaseName] = Number(h.totalScore || 0); });
+                empHist.forEach(h => {
+                    if (h.phaseName) {
+                        empPhaseScores[h.phaseName] = Number(h.totalScore || 0);
+                        totalSessionsCount++;
+                    }
+                });
                 let uniquePhases = Object.keys(empPhaseScores).length;
                 let empScore = Object.values(empPhaseScores).reduce((a, b) => a + b, 0);
                 let empMaxSum = Object.keys(empPhaseScores).reduce((s, k) => s + (PHASE_MAX_MAP[k] || 0), 0);
+
+                if (uniquePhases > 0) {
+                    activeStaffSet.add(emp.name.trim().toLowerCase());
+                }
 
                 let cappedEmp = Math.min(empScore, TOTAL_ALL_PHASES_MAX);
                 if (uniquePhases > 0) {
@@ -3183,12 +3288,38 @@
 
             let avgStorePerPhase = totalEvaluatedPhasesInStore > 0 ? Number((totalAccumulatedPerStaff / totalEvaluatedPhasesInStore).toFixed(1)) : 0;
             let storeAchPct = totalActiveMaxInStore > 0 ? Math.round((totalAccumulatedPerStaff / totalActiveMaxInStore) * 100) : 0;
+            let fairRankScore = computeFairRankingScore(
+                storeAchPct,
+                activeStaffSet.size,
+                totalStaffCount,
+                totalEvaluatedPhasesInStore,
+                totalPhasesCount,
+                totalSessionsCount
+            );
 
             if (storeHistory.length > 0) {
                 activeStoresCount++;
-                storeScoreArray.push({ store: storeName, score: avgStorePerPhase, achPct: storeAchPct, staffDone: completedStaffCount, totalStaff: totalStaffCount });
+                storeScoreArray.push({
+                    store: storeName,
+                    rankScore: fairRankScore,
+                    score: avgStorePerPhase,
+                    achPct: storeAchPct,
+                    staffDone: completedStaffCount,
+                    staffActive: activeStaffSet.size,
+                    sessionsCount: totalSessionsCount,
+                    totalStaff: totalStaffCount
+                });
             } else {
-                storeScoreArray.push({ store: storeName, score: 0, achPct: 0, staffDone: 0, totalStaff: totalStaffCount });
+                storeScoreArray.push({
+                    store: storeName,
+                    rankScore: -1,
+                    score: 0,
+                    achPct: 0,
+                    staffDone: 0,
+                    staffActive: 0,
+                    sessionsCount: 0,
+                    totalStaff: totalStaffCount
+                });
             }
             
             if (storeHistory.length === 0) unstartedStoresCount++;
@@ -3196,7 +3327,11 @@
             else { inProgressStoresCount++; }
         });
 
-        storeScoreArray.sort((a, b) => b.score - a.score);
+        storeScoreArray.sort((a, b) => {
+            if (b.rankScore !== a.rankScore) return b.rankScore - a.rankScore;
+            if (b.achPct !== a.achPct) return b.achPct - a.achPct;
+            return b.sessionsCount - a.sessionsCount;
+        });
 
         let phaseScoresSum = {}, phaseCounts = {};
         let totalNationalScoreSum = 0;
@@ -3248,12 +3383,12 @@
             [ { text: "Store Dalam Proses", options: { fontSize: 12 } }, { text: `${inProgressStoresCount} Store`, options: { fontSize: 12, align: "center", bold: true, color: "2563EB" } } ],
             [ { text: "Store Menunggu Sesi", options: { fontSize: 12 } }, { text: `${unstartedStoresCount} Store`, options: { fontSize: 12, align: "center", bold: true, color: "E11D48" } } ],
             [ { text: "Store Aktif Coaching", options: { fontSize: 12 } }, { text: `${activeStoresCount} Store`, options: { fontSize: 12, align: "center", bold: true, color: "0284C7" } } ],
-            [ { text: "Rata-Rata Capaian / Fase", options: { fontSize: 12, bold: true } }, { text: `${nationalAvgPerPhase} Poin (${nationalPctOverall}% Capaian)`, options: { fontSize: 12, align: "center", bold: true, color: "1E3A8A" } } ]
+            [ { text: "Rata-Rata Capaian / Fase", options: { fontSize: 12, bold: true } }, { text: `${nationalAvgPerPhase} Poin (${nationalPctOverall}% Bobot Fase)`, options: { fontSize: 12, align: "center", bold: true, color: "1E3A8A" } } ]
         ];
 
         slideSummary.addTable(summaryTableRows, {
             x: 1.0, y: 1.1, w: 7.5,
-            colW: [4.3, 3.2],
+            colW: [4.2, 3.3],
             border: { pt: 0.5, color: "CBD5E1" }
         });
         slideSummary.addText("Catatan: Rata-rata capaian per fase dihitung dari SA yang sudah mengikuti sesi pada periode berjalan.", {
@@ -3262,13 +3397,13 @@
 
         // SLIDE 3: TOP 10 STORE
         let slideLeaderboard = pptx.addSlide();
-        slideLeaderboard.addText("2. 10 Store dengan Rata-Rata Capaian per Fase Tertinggi", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "1E3A8A" });
+        slideLeaderboard.addText("2. 10 Store Capaian & Keaktifan Tertinggi", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "1E3A8A" });
 
         let top10TableRows = [
             [
                 { text: "Peringkat", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
                 { text: "Nama Store", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF" } },
-                { text: "SA Tuntas / Total", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
+                { text: "SA Tuntas & Aktif", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
                 { text: "Rata-Rata / Fase", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } }
             ]
         ];
@@ -3277,14 +3412,14 @@
             top10TableRows.push([
                 { text: `#${idx + 1}`, options: { fontSize: 9, align: "center", bold: true } },
                 { text: item.store, options: { fontSize: 9, bold: true } },
-                { text: `${item.staffDone} / ${item.totalStaff} SA`, options: { fontSize: 9, align: "center" } },
-                { text: `${item.score.toFixed(1)} Poin (${item.achPct}%)`, options: { fontSize: 9, align: "center", bold: true, color: "1E3A8A" } }
+                { text: `${item.staffDone}/${item.totalStaff} Tuntas (Aktif ${item.staffActive} • ${item.sessionsCount} Sesi)`, options: { fontSize: 8.5, align: "center" } },
+                { text: `${item.score.toFixed(1)} Poin (${item.achPct}% Bobot)`, options: { fontSize: 9, align: "center", bold: true, color: "1E3A8A" } }
             ]);
         });
 
         slideLeaderboard.addTable(top10TableRows, {
             x: 0.5, y: 1.1, w: 9.0,
-            colW: [1.2, 3.6, 2.0, 2.2],
+            colW: [1.0, 3.2, 2.6, 2.2],
             border: { pt: 0.5, color: "CBD5E1" }
         });
 
@@ -3321,7 +3456,7 @@
             { text: "Rata-Rata Keseluruhan Nasional / Fase", options: { fontSize: 8.5, bold: true, fill: { color: "EFF6FF" } } },
             { text: `${TOTAL_ALL_PHASES_MAX} Poin`, options: { fontSize: 8.5, align: "center", bold: true, fill: { color: "EFF6FF" } } },
             { text: `${nationalAvgPerPhase} Poin`, options: { fontSize: 8.5, align: "center", bold: true, color: "1E3A8A", fill: { color: "EFF6FF" } } },
-            { text: `${nationalPctOverall}% Capaian`, options: { fontSize: 8.5, align: "center", bold: true, color: "1E3A8A", fill: { color: "EFF6FF" } } }
+            { text: `${nationalPctOverall}% Bobot Fase`, options: { fontSize: 8.5, align: "center", bold: true, color: "1E3A8A", fill: { color: "EFF6FF" } } }
         ]);
 
         slidePhase.addTable(phaseTableRows, {
@@ -3345,11 +3480,7 @@
             let trainerMap = {};
             allStores.forEach(storeName => {
                 let storeStaff = masterEmployees.filter(emp => emp.store && emp.store.trim().toLowerCase() === storeName.toLowerCase());
-                let trainerTeam = "Menunggu Penugasan";
-                if (storeStaff.length > 0) {
-                    let rawTrainer = extractRawTrainerFromEmp(storeStaff[0]);
-                    if (rawTrainer) trainerTeam = formatTrainerTeamLabel(rawTrainer);
-                }
+                let trainerTeam = getStoreTrainerLabel(storeName);
                 
                 let storeHistory = globalHistoryData.filter(item => {
                     let cleanDate = item.coachingDate ? item.coachingDate.slice(0, 10) : "";
