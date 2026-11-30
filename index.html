@@ -3,46 +3,57 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Digimap Assessment Dashboard</title>
+    <title>Digimap Retail Competency & Coaching Portal</title>
     <!-- Memuat Chart.js untuk grafik visualisasi summary -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Memuat Plugin Chart.js Datalabels -->
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
     <!-- Memuat Library PptxGenJS untuk Export ke PowerPoint (.pptx) -->
     <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+    <!-- Memuat Library SheetJS untuk Export ke Excel Asli (.xlsx) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
+        /* TEMA GRADASI BIRU (EXECUTIVE BLUE GRADIENT - DEFAULT) */
         :root {
-            --primary: #0071e3;
-            --success: #34c759;
-            --bg: #f5f5f7;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-gradient: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0284c7 100%);
+            --success: #059669;
+            --bg: linear-gradient(180deg, #eef5ff 0%, #f8fbff 45%, #eaf2ff 100%);
+            --bg-solid: #f1f6ff;
             --card: #ffffff;
-            --text: #1d1d1f;
-            --text-secondary: #6e6e73;
-            --border: #d2d2d7;
-            --gray-bg: #f9f9fb;
+            --text: #0f172a;
+            --text-secondary: #475569;
+            --border: #cbd5e1;
+            --gray-bg: #eff6ff;
             --radius: 14px;
         }
 
-        /* Tema Dark Mode */
+        /* Tema Midnight Blue (Mode Gelap via Toggle) */
         [data-theme="dark"] {
-            --primary: #0a84ff;
-            --success: #30d158;
-            --bg: #000000;
-            --card: #1c1c1e;
-            --text: #f5f5f7;
-            --text-secondary: #98989d;
-            --border: #38383a;
-            --gray-bg: #2c2c2e;
+            --primary: #38bdf8;
+            --primary-hover: #7dd3fc;
+            --primary-gradient: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0369a1 100%);
+            --success: #34d399;
+            --bg: linear-gradient(180deg, #090d16 0%, #0f172a 50%, #0b1324 100%);
+            --bg-solid: #0b1120;
+            --card: #131c31;
+            --text: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #263554;
+            --gray-bg: #18233c;
         }
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg);
+            background: var(--bg);
+            background-color: var(--bg-solid);
+            background-attachment: fixed;
             color: var(--text);
             margin: 0;
             padding: 0;
-            line-height: 1.4;
-            transition: background-color 0.3s, color 0.3s;
+            line-height: 1.45;
+            transition: background 0.3s, color 0.3s;
         }
 
         /* TOP NAVIGATION BAR (Desktop) */
@@ -52,22 +63,32 @@
             align-items: center;
             background: var(--card);
             border-bottom: 1px solid var(--border);
-            padding: 15px 30px;
+            padding: 14px 28px;
             position: sticky;
             top: 0;
             z-index: 1000;
             box-sizing: border-box;
+            box-shadow: 0 2px 12px rgba(30, 58, 138, 0.06);
         }
         .nav-brand h2 {
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 700;
             margin: 0 0 2px 0;
-            color: var(--text);
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.2px;
+        }
+        [data-theme="dark"] .nav-brand h2 {
+            background: linear-gradient(90deg, #60a5fa, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
         .nav-brand p {
             font-size: 10px;
             color: var(--text-secondary);
             margin: 0;
+            font-weight: 500;
         }
 
         .top-nav-tabs {
@@ -80,45 +101,52 @@
         .top-nav-right {
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 8px;
         }
 
         .widget-box {
             background: var(--gray-bg);
             border: 1px solid var(--border);
             border-radius: 8px;
-            padding: 6px 12px;
+            padding: 6px 11px;
             font-size: 11px;
             color: var(--text-secondary);
             white-space: nowrap;
+            font-weight: 500;
         }
 
         .theme-toggle-btn {
             background: var(--gray-bg);
             border: 1px solid var(--border);
             color: var(--text);
-            padding: 6px 12px;
-            border-radius: 6px;
+            padding: 6px 10px;
+            border-radius: 7px;
             cursor: pointer;
             font-size: 11px;
             font-weight: 600;
             display: inline-flex;
             align-items: center;
             gap: 5px;
+            transition: all 0.2s;
+        }
+        .theme-toggle-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
         }
 
         .auditor-badge-btn {
-            background: #7c3aed;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
             color: white;
             border: none;
             padding: 6px 12px;
-            border-radius: 6px;
+            border-radius: 7px;
             cursor: pointer;
             font-size: 11px;
             font-weight: 600;
             display: inline-flex;
             align-items: center;
             gap: 5px;
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
         }
 
         .nav-tabs {
@@ -141,13 +169,14 @@
         }
         .tab-btn span.icon { font-size: 13px; }
         .tab-btn.active {
-            background: var(--primary);
+            background: var(--primary-gradient);
             color: #fff;
-            border-color: var(--primary);
+            border-color: transparent;
+            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
         }
 
         .main-content {
-            padding: 25px 30px;
+            padding: 24px 28px;
             max-width: 1200px;
             margin: 0 auto;
             width: 100%;
@@ -155,16 +184,17 @@
             padding-bottom: 60px;
         }
 
-        /* Kotak Filter Utama yang Seragam (3 Filter: Toko, Staff, Bulan) */
+        /* Kotak Filter Utama yang Seragam */
         .meta-box {
             display: grid;
             grid-template-columns: 1fr;
             gap: 12px;
-            background: var(--gray-bg);
-            padding: 15px;
-            border-radius: 10px;
+            background: var(--card);
+            padding: 16px;
+            border-radius: 12px;
             margin-bottom: 20px;
             border: 1px solid var(--border);
+            box-shadow: 0 2px 10px rgba(30, 58, 138, 0.04);
         }
         @media(min-width: 768px) {
             .meta-box { grid-template-columns: 1fr 1fr 1fr; }
@@ -173,33 +203,39 @@
             font-weight: 600;
             font-size: 11px;
             display: block;
-            margin-bottom: 4px;
+            margin-bottom: 5px;
+            color: var(--text);
         }
         .form-group input, .form-group select {
             width: 100%;
             padding: 8px 10px;
             border: 1px solid var(--border);
-            border-radius: 6px;
+            border-radius: 7px;
             font-size: 13px;
-            background: var(--card);
+            background: var(--gray-bg);
             color: var(--text);
             box-sizing: border-box;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--card);
         }
 
         .tab-content { display: none; }
         .tab-content.active { display: block; }
 
-        /* Universal Strategic Loading Bar (Tampil di atas dengan jelas di Desktop & iPhone) */
+        /* Universal Strategic Loading Bar */
         .loading-bar-wrapper {
             display: none;
             width: 100%;
             background: var(--card);
-            border: 1.5px solid var(--primary);
+            border: 1.5px solid #2563eb;
             border-radius: 10px;
-            padding: 12px 15px;
+            padding: 12px 16px;
             margin-bottom: 20px;
             box-sizing: border-box;
-            box-shadow: 0 4px 12px rgba(0, 113, 227, 0.15);
+            box-shadow: 0 4px 16px rgba(37, 99, 235, 0.14);
         }
         .loading-bar-wrapper.active {
             display: block;
@@ -208,7 +244,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 6px;
+            margin-bottom: 7px;
             font-size: 12px;
             font-weight: 700;
             color: var(--primary);
@@ -217,28 +253,177 @@
             width: 100%;
             height: 10px;
             background-color: var(--border);
-            border-radius: 5px;
+            border-radius: 6px;
             overflow: hidden;
             position: relative;
         }
         .loading-gauge-fill {
             height: 100%;
             width: 0%;
-            background: linear-gradient(90deg, var(--primary), var(--success));
-            border-radius: 5px;
+            background: linear-gradient(90deg, #2563eb, #00d2ff, #00f5a0);
+            border-radius: 6px;
             transition: width 0.3s ease;
         }
 
+        /* STAFF ROSTER SECTION DI TAB ASESMEN */
+        .staff-roster-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(30, 58, 138, 0.04);
+        }
+        .roster-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .roster-filter-pills {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .roster-filter-btn {
+            background: var(--gray-bg);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .roster-filter-btn.active {
+            background: var(--primary-gradient);
+            color: #fff;
+            border-color: transparent;
+        }
+        .staff-roster-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 10px;
+        }
+        .staff-roster-card {
+            background: var(--gray-bg);
+            border: 1.5px solid var(--border);
+            border-radius: 9px;
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .staff-roster-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-1px);
+            background: var(--card);
+        }
+        .staff-roster-card.selected {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+            background: var(--card);
+        }
+        .staff-roster-card.status-complete {
+            border-left: 4px solid #00c896;
+        }
+        .staff-roster-card.status-partial {
+            border-left: 4px solid #0099ff;
+        }
+        .staff-roster-card.status-empty {
+            border-left: 4px solid #f43f5e;
+        }
+        .roster-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+        .roster-staff-name {
+            font-weight: 700;
+            font-size: 12px;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .roster-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 5px;
+            white-space: nowrap;
+        }
+        .roster-badge.complete { background: rgba(0, 200, 150, 0.16); color: #047857; }
+        .roster-badge.partial { background: rgba(0, 153, 255, 0.16); color: #1d4ed8; }
+        .roster-badge.empty { background: rgba(244, 63, 94, 0.14); color: #be123c; }
+        [data-theme="dark"] .roster-badge.complete { color: #34d399; }
+        [data-theme="dark"] .roster-badge.partial { color: #38bdf8; }
+        [data-theme="dark"] .roster-badge.empty { color: #fb7185; }
+
+        .roster-mini-track {
+            width: 100%;
+            height: 7px;
+            background: #cbd5e1;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        [data-theme="dark"] .roster-mini-track { background: #1e293b; }
+        .roster-mini-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        /* SUB-TAB SWITCH UNTUK MENU PROGRES GERAI */
+        .subtab-bar {
+            display: flex;
+            gap: 8px;
+            background: var(--card);
+            padding: 6px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+        .subtab-btn {
+            flex: 1;
+            min-width: 190px;
+            padding: 9px 14px;
+            border: none;
+            border-radius: 7px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .subtab-btn.active {
+            background: var(--primary-gradient);
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+        }
+
+        /* PHASE CARDS */
         .phase-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
             gap: 12px;
             margin-bottom: 20px;
         }
         .phase-card {
-            background: var(--gray-bg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
+            background: var(--card);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
             padding: 14px 16px;
             cursor: pointer;
             transition: all 0.2s;
@@ -247,10 +432,15 @@
         .phase-card:hover {
             border-color: var(--primary);
             transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
         }
         .phase-card.completed {
-            border-color: var(--success);
-            background: rgba(52, 199, 89, 0.08);
+            border-color: #059669;
+            background: rgba(5, 150, 105, 0.08);
+        }
+        .phase-card.incomplete-active {
+            border-color: rgba(225, 29, 72, 0.45);
+            background: rgba(225, 29, 72, 0.05);
         }
         .phase-title {
             font-weight: 700;
@@ -259,19 +449,21 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
         }
         .phase-card.completed .phase-title { color: var(--success); }
+        .phase-card.incomplete-active .phase-title { color: #e11d48; }
 
         .assessment-view { display: none; }
         .assessment-view.active { display: block; }
         
         .back-btn {
-            background: var(--gray-bg); border: 1px solid var(--border); color: var(--text); padding: 6px 12px;
-            font-weight: 600; border-radius: 6px; cursor: pointer; font-size: 12px; margin-bottom: 15px;
+            background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 7px 13px;
+            font-weight: 600; border-radius: 7px; cursor: pointer; font-size: 12px; margin-bottom: 15px;
         }
         .item-card {
-            background: var(--gray-bg); border: 1px solid var(--border);
-            border-radius: 8px; padding: 14px; margin-bottom: 12px;
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 10px; padding: 14px; margin-bottom: 12px;
         }
         .item-card.bonus-card {
             background: rgba(245, 158, 11, 0.08) !important;
@@ -279,40 +471,51 @@
         }
         .item-title { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
         .criteria-text {
-            font-size: 11px; background: var(--card); padding: 8px; border-radius: 6px;
+            font-size: 11px; background: var(--gray-bg); padding: 8px 10px; border-radius: 6px;
             border-left: 3px solid var(--primary); margin-bottom: 8px; white-space: pre-line; color: var(--text);
         }
         .bonus-card .criteria-text { border-left-color: #f59e0b; }
         .score-pills { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 6px; }
         .pill-btn {
             flex: 1; min-width: 35px; padding: 6px; text-align: center;
-            border: 1px solid var(--border); border-radius: 6px; background: var(--card); color: var(--text);
+            border: 1px solid var(--border); border-radius: 6px; background: var(--gray-bg); color: var(--text);
             font-weight: 600; font-size: 12px; cursor: pointer;
         }
-        .pill-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .pill-btn.selected { background: var(--primary-gradient); color: #fff; border-color: transparent; }
         .bonus-card .pill-btn.selected { background: #d97706; border-color: #d97706; }
-        .note-input { width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; box-sizing: border-box; background: var(--card); color: var(--text); }
+        .note-input { width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; box-sizing: border-box; background: var(--gray-bg); color: var(--text); }
 
         .submit-phase-btn {
-            background: var(--success); color: white; border: none; padding: 10px 16px;
-            font-weight: 600; border-radius: 8px; cursor: pointer; width: 100%; font-size: 14px; margin-top: 15px;
+            background: linear-gradient(135deg, #059669, #10b981); color: white; border: none; padding: 11px 16px;
+            font-weight: 700; border-radius: 8px; cursor: pointer; width: 100%; font-size: 14px; margin-top: 15px;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
         }
 
         .summary-container { display: flex; flex-direction: column; gap: 20px; }
         .summary-card {
-            background: var(--gray-bg);
+            background: var(--card);
             border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 15px;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 10px rgba(30, 58, 138, 0.04);
         }
         .summary-card h3 { margin-top: 0; font-size: 14px; color: var(--primary); margin-bottom: 12px; }
         .chart-wrapper { position: relative; height: 260px; width: 100%; }
         .table-responsive { overflow-x: auto; }
         .data-table { width: 100%; border-collapse: collapse; font-size: 12px; background: var(--card); color: var(--text); }
-        .data-table th, .data-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
-        .data-table th { background: var(--gray-bg); font-weight: 600; }
+        .data-table th, .data-table td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; }
+        .data-table th { background: var(--gray-bg); font-weight: 700; color: var(--text); }
+        .data-table tr:hover td { background: rgba(37, 99, 235, 0.04); }
 
-        /* Progress Bar Gauge Styling */
+        .sortable-th {
+            cursor: pointer;
+            user-select: none;
+        }
+        .sortable-th:hover {
+            color: var(--primary);
+        }
+
+        /* NEON PROGRESS BAR GAUGE (KONTRAS TINGGI & JELAS TERBACA) */
         .progress-gauge-container {
             display: flex;
             align-items: center;
@@ -321,30 +524,72 @@
         }
         .progress-bar-track {
             flex: 1;
-            height: 10px;
-            background-color: #e5e7eb;
-            border-radius: 5px;
+            height: 14px;
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 999px;
             overflow: hidden;
             position: relative;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
         }
         .progress-bar-fill {
             height: 100%;
-            background-color: #6366f1;
-            border-radius: 5px 0 0 5px;
+            border-radius: 999px;
             transition: width 0.4s ease;
         }
-        .progress-gauge-text {
-            font-size: 12px;
-            font-weight: 700;
+        .progress-bar-fill.neon-complete {
+            background: linear-gradient(90deg, #00e676 0%, #00f5d4 100%);
+            box-shadow: 0 0 10px rgba(0, 245, 212, 0.75);
+        }
+        .progress-bar-fill.neon-progress {
+            background: linear-gradient(90deg, #00b4d8 0%, #38bdf8 50%, #60a5fa 100%);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.75);
+        }
+        .progress-bar-fill.neon-empty {
+            background: linear-gradient(90deg, #ff2a5f 0%, #ff5e7e 100%);
+            box-shadow: 0 0 8px rgba(255, 42, 95, 0.65);
+        }
+        .progress-gauge-badge {
+            font-size: 11px;
+            font-weight: 800;
             white-space: nowrap;
-            color: var(--text);
-            min-width: 75px;
-            text-align: right;
+            min-width: 84px;
+            text-align: center;
+            padding: 3px 8px;
+            border-radius: 6px;
+            letter-spacing: 0.2px;
+        }
+        .progress-gauge-badge.complete {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #34d399;
+        }
+        .progress-gauge-badge.progress {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #60a5fa;
+        }
+        .progress-gauge-badge.empty {
+            background: #fff1f2;
+            color: #9f1239;
+            border: 1px solid #fb7185;
+        }
+        [data-theme="dark"] .progress-gauge-badge.complete {
+            background: rgba(16, 185, 129, 0.18);
+            color: #6ee7b7;
+        }
+        [data-theme="dark"] .progress-gauge-badge.progress {
+            background: rgba(56, 189, 248, 0.18);
+            color: #7dd3fc;
+        }
+        [data-theme="dark"] .progress-gauge-badge.empty {
+            background: rgba(244, 63, 94, 0.18);
+            color: #fda4af;
         }
 
         /* Tombol Aksi Tabel & Excel & WA */
         .action-btn {
-            background-color: #2563eb;
+            background: var(--primary-gradient);
             color: white;
             border: none;
             padding: 6px 12px;
@@ -352,12 +597,12 @@
             font-size: 11px;
             border-radius: 6px;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: opacity 0.2s;
         }
-        .action-btn:hover { background-color: #1d4ed8; }
+        .action-btn:hover { opacity: 0.9; }
 
         .excel-btn {
-            background-color: #10b981;
+            background-color: #059669;
             color: white;
             border: none;
             padding: 6px 12px;
@@ -369,10 +614,10 @@
             align-items: center;
             gap: 5px;
         }
-        .excel-btn:hover { background-color: #059669; }
+        .excel-btn:hover { background-color: #047857; }
 
         .wa-btn {
-            background-color: #25d366;
+            background-color: #16a34a;
             color: white;
             border: none;
             padding: 6px 12px;
@@ -384,14 +629,14 @@
             align-items: center;
             gap: 5px;
         }
-        .wa-btn:hover { background-color: #1ebe5d; }
+        .wa-btn:hover { background-color: #15803d; }
 
         /* Modal Popup untuk Lihat Staff */
         .modal-overlay {
             display: none;
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0, 0, 0, 0.5);
+            background: rgba(15, 23, 42, 0.6);
             z-index: 2000;
             justify-content: center;
             align-items: center;
@@ -406,7 +651,7 @@
             max-height: 85vh;
             overflow-y: auto;
             padding: 20px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
         }
         .modal-header {
             display: flex;
@@ -449,7 +694,7 @@
                 top: 0;
                 z-index: 1000;
             }
-            .mobile-header h2 { font-size: 15px; font-weight: 700; margin: 0; }
+            .mobile-header h2 { font-size: 14px; font-weight: 700; margin: 0; color: var(--primary); }
             
             body { padding-bottom: 75px; }
             .main-content { padding: 12px; }
@@ -469,7 +714,7 @@
                 align-items: center; gap: 2px; flex: 1; color: var(--text-secondary);
             }
             .mobile-bottom-nav .tab-btn span.icon { display: block; font-size: 15px; }
-            .mobile-bottom-nav .tab-btn.active { background: transparent; color: var(--primary); font-weight: 700; }
+            .mobile-bottom-nav .tab-btn.active { background: transparent; color: var(--primary); font-weight: 700; box-shadow: none; }
             
             .floating-submit-container {
                 position: fixed; bottom: 58px; left: 0; right: 0;
@@ -483,61 +728,63 @@
 
 <!-- TOP NAVIGATION BAR (Desktop Full-Width) -->
 <nav class="top-navbar">
-    <div class="nav-brand" style="cursor: pointer;" onclick="promptAuditorLogin()">
-        <h2>Digimap Assessment Dashboard</h2>
-        <p>Monthly Assessment & National System</p>
+    <div class="nav-brand" style="cursor: pointer;" onclick="promptAuditorLogin()" title="Klik untuk Akses Mode Admin / Auditor">
+        <h2>Digimap Retail Competency & Coaching Portal</h2>
+        <p>National Sales Assessment & Performance Analytics</p>
     </div>
 
     <div class="top-nav-tabs nav-tabs">
         <button type="button" class="tab-btn active" onclick="switchTab('assessmentTab', this)">
             <span class="icon">📝</span>
-            <span>Penilaian</span>
+            <span>Asesmen Kompetensi</span>
         </button>
         <button type="button" class="tab-btn" onclick="switchTab('summaryTab', this)">
             <span class="icon">📊</span>
-            <span>Summary & Grafik</span>
+            <span>Analisis Individu</span>
         </button>
         <button type="button" class="tab-btn" onclick="switchTab('allStoresTab', this)">
             <span class="icon">📈</span>
-            <span>Nasional</span>
+            <span>Performa Nasional</span>
         </button>
         <button type="button" class="tab-btn" onclick="switchTab('storeProgressTab', this)">
             <span class="icon">🏢</span>
-            <span>Progress Toko</span>
+            <span>Progres Gerai</span>
         </button>
-        <button type="button" class="tab-btn" onclick="switchTab('exportPptTab', this)" style="background: #ea580c; color: white; border-color: #ea580c;">
+        <button type="button" class="tab-btn" onclick="switchTab('exportPptTab', this)" style="background: linear-gradient(135deg, #0f172a, #1e3a8a); color: white; border-color: transparent;">
             <span class="icon">📑</span>
-            <span>Export PPT Executive</span>
+            <span>Laporan Eksekutif</span>
         </button>
     </div>
 
     <div class="top-nav-right">
         <div id="auditorIndicator" style="display: none;">
-            <button type="button" class="auditor-badge-btn" onclick="logoutAuditor()">🕵️‍♂️ Mode Auditor (Aktif)</button>
+            <button type="button" class="auditor-badge-btn" onclick="logoutAuditor()">🛡️ Mode Admin / Auditor (Aktif)</button>
         </div>
         <div class="widget-box">
             <span id="weatherWidgetText">📍 Surabaya: Memuat...</span>
         </div>
-        <button type="button" class="theme-toggle-btn" onclick="toggleTheme()">🌙 <span id="themeTextDesktop">Bright</span></button>
+        <button type="button" class="theme-toggle-btn" onclick="preloadAllInitialData(true)" title="Sinkronkan ulang basis data">🔄 Sinkronisasi</button>
+        <button type="button" class="theme-toggle-btn" onclick="toggleTheme()">🔵 <span id="themeTextDesktop">Royal Blue</span></button>
     </div>
 </nav>
 
 <!-- MOBILE HEADER BAR -->
 <div class="mobile-header">
-    <h2 onclick="promptAuditorLogin()">Digimap Dashboard</h2>
-    <div style="display: flex; gap: 8px; align-items: center;">
+    <h2 onclick="promptAuditorLogin()">Digimap Competency Portal</h2>
+    <div style="display: flex; gap: 6px; align-items: center;">
         <span id="weatherWidgetTextMobile" style="font-size: 10px; color: var(--text-secondary);">Surabaya...</span>
-        <button type="button" class="theme-toggle-btn" onclick="toggleTheme()">🌙 <span id="themeTextMobile">Dark</span></button>
+        <button type="button" class="theme-toggle-btn" onclick="preloadAllInitialData(true)">🔄</button>
+        <button type="button" class="theme-toggle-btn" onclick="toggleTheme()">🔵 <span id="themeTextMobile">Blue</span></button>
     </div>
 </div>
 
 <!-- KONTEN UTAMA -->
 <main class="main-content">
     
-    <!-- Universal Strategic Loading Bar (Tampil di atas dengan jelas di Desktop & iPhone) -->
+    <!-- Universal Strategic Loading Bar -->
     <div id="universalLoadingBar" class="loading-bar-wrapper">
         <div class="loading-gauge-header">
-            <span id="loadingBarText">🔄 Memuat data dari server...</span>
+            <span id="loadingBarText">Menyinkronkan direktori karyawan dan basis data penilaian nasional...</span>
             <span id="loadingBarPct">0%</span>
         </div>
         <div class="loading-gauge-track">
@@ -545,44 +792,44 @@
         </div>
     </div>
 
-    <!-- Meta Input Bar UTAMA (Konsisten 3 Filter: Toko, Staff, Bulan) -->
+    <!-- Meta Input Bar UTAMA (Konsisten 3 Filter: Gerai, Sales Assistant, Periode) -->
     <div class="meta-box" id="globalMetaBox">
         <div class="form-group">
-            <label>Pilih Toko / Store</label>
-            <input type="text" id="storeInput" list="storeListOptions" placeholder="Ketik atau pilih toko..." oninput="onStoreChange()" onchange="validateStoreInput()" onblur="validateStoreInput()">
+            <label>Pilih Gerai / Store</label>
+            <input type="text" id="storeInput" list="storeListOptions" placeholder="Ketik atau pilih gerai..." oninput="onStoreChange()" onchange="validateStoreInput()" onblur="validateStoreInput()">
             <datalist id="storeListOptions"></datalist>
         </div>
         <div class="form-group">
-            <label>Nama Staff / Sales Assistant</label>
-            <select id="staffInput" onchange="checkStaffProgress()" style="width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; background: var(--card); color: var(--text);">
-                <option value="">Pilih toko terlebih dahulu...</option>
+            <label>Nama Sales Assistant</label>
+            <select id="staffInput" onchange="checkStaffProgress()">
+                <option value="">Pilih gerai terlebih dahulu...</option>
             </select>
         </div>
         <div class="form-group">
-            <label>Filter Bulan</label>
-            <select id="globalMonthFilter" onchange="onMonthFilterChange()" style="width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; background: var(--card); color: var(--text);">
+            <label>Periode Evaluasi</label>
+            <select id="globalMonthFilter" onchange="onMonthFilterChange()">
             </select>
         </div>
     </div>
 
-    <!-- PANEL KHUSUS AUDITOR / MYSTERY SHOPPER -->
-    <div id="auditorControlPanel" style="display: none; background: rgba(124, 58, 237, 0.08); border: 2px dashed #7c3aed; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+    <!-- PANEL KHUSUS ADMIN / AUDITOR / MYSTERY SHOPPER -->
+    <div id="auditorControlPanel" style="display: none; background: rgba(37, 99, 235, 0.08); border: 1.5px dashed #2563eb; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
             <div>
-                <h4 style="margin: 0; color: #7c3aed; font-size: 14px;">🕵️‍♂️ Panel Kontrol Mode Auditor & Mystery Shopper</h4>
-                <p style="margin: 4px 0 0 0; font-size: 11px; color: var(--text-secondary);">Anda sedang mengakses mode khusus audit. Batasan 1x sebulan dilepas.</p>
+                <h4 style="margin: 0; color: var(--primary); font-size: 14px;">🛡️ Panel Kontrol Mode Admin & Audit Kualitas</h4>
+                <p style="margin: 4px 0 0 0; font-size: 11px; color: var(--text-secondary);">Akses penuh aktif: Perbandingan kinerja Trainer HO terbuka dan pembatasan input bulanan dinonaktifkan.</p>
             </div>
             <div style="display: flex; gap: 10px; align-items: center;">
                 <div>
-                    <label style="font-size: 10px; font-weight: 600; display: block;">Jenis Sesi:</label>
-                    <select id="sessionTypeSelect" style="padding: 6px; border: 1px solid #7c3aed; border-radius: 6px; font-size: 12px; background: var(--card); color: var(--text);">
-                        <option value="Coaching">Coaching Rutin</option>
-                        <option value="Mystery Shopper">🕵️‍♂️ Mystery Shopper / Audit</option>
+                    <label style="font-size: 10px; font-weight: 600; display: block;">Kategori Evaluasi:</label>
+                    <select id="sessionTypeSelect" style="padding: 6px; border: 1px solid #2563eb; border-radius: 6px; font-size: 12px; background: var(--card); color: var(--text);">
+                        <option value="Coaching">Coaching Reguler</option>
+                        <option value="Mystery Shopper">Mystery Shopper / Audit Lapangan</option>
                     </select>
                 </div>
                 <div>
-                    <label style="font-size: 10px; font-weight: 600; display: block;">Nama Auditor:</label>
-                    <input type="text" id="auditorNameInput" value="Pak Arry" placeholder="Nama Penilai..." style="padding: 6px; border: 1px solid #7c3aed; border-radius: 6px; font-size: 12px; background: var(--card); color: var(--text);">
+                    <label style="font-size: 10px; font-weight: 600; display: block;">Nama Evaluator / Auditor:</label>
+                    <input type="text" id="auditorNameInput" value="Nama Auditor" placeholder="Nama Evaluator..." style="padding: 6px; border: 1px solid #2563eb; border-radius: 6px; font-size: 12px; background: var(--card); color: var(--text);">
                 </div>
             </div>
         </div>
@@ -592,11 +839,11 @@
     <div class="mobile-bottom-nav nav-tabs">
         <button type="button" class="tab-btn active" onclick="switchTab('assessmentTab', this)">
             <span class="icon">📝</span>
-            <span>Penilaian</span>
+            <span>Asesmen</span>
         </button>
         <button type="button" class="tab-btn" onclick="switchTab('summaryTab', this)">
             <span class="icon">📊</span>
-            <span>Summary</span>
+            <span>Analisis</span>
         </button>
         <button type="button" class="tab-btn" onclick="switchTab('allStoresTab', this)">
             <span class="icon">📈</span>
@@ -604,123 +851,139 @@
         </button>
         <button type="button" class="tab-btn" onclick="switchTab('storeProgressTab', this)">
             <span class="icon">🏢</span>
-            <span>Toko</span>
+            <span>Gerai</span>
         </button>
         <button type="button" class="tab-btn" onclick="switchTab('exportPptTab', this)">
             <span class="icon">📑</span>
-            <span>PPT</span>
+            <span>Laporan</span>
         </button>
     </div>
 
-    <!-- TAB 1: LEMBAR PENILAIAN -->
+    <!-- TAB 1: ASESMEN KOMPETENSI -->
     <div id="assessmentTab" class="tab-content active">
         
-        <!-- Input Tanggal Pelaksanaan Khusus Saat Mau Submit / Asesmen -->
-        <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 12px 15px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-            <div style="font-size: 12px; font-weight: 600;">📅 Tanggal Pelaksanaan Asesmen / Coaching:</div>
-            <input type="date" id="coachingDate" style="padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; background: var(--card); color: var(--text);">
+        <div style="background: var(--card); border: 1px solid var(--border); padding: 12px 16px; border-radius: 10px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+            <div style="font-size: 12px; font-weight: 600;">📅 Tanggal Pelaksanaan Coaching / Evaluasi:</div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span id="lastSyncLabel" style="font-size: 11px; color: var(--text-secondary);"></span>
+                <input type="date" id="coachingDate" style="padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; background: var(--gray-bg); color: var(--text);">
+            </div>
         </div>
 
         <div id="dashboardView">
-            <h3 style="margin-bottom: 12px; font-size: 14px;">Pilih Fase Asesmen yang Ingin Dinilai:</h3>
+            <!-- PANEL PROGRES TIM GERAI -->
+            <div id="storeStaffRosterSection" class="staff-roster-box" style="display: none;">
+                <div class="roster-header">
+                    <div>
+                        <h3 style="margin: 0; font-size: 14px; color: var(--primary);">👥 Matriks Penyelesaian Tim Gerai <span id="rosterStoreBadge" style="font-weight: 700;"></span></h3>
+                        <p style="margin: 2px 0 0 0; font-size: 11px; color: var(--text-secondary);">Pilih nama Sales Assistant di bawah untuk meninjau modul yang telah tuntas maupun yang belum dievaluasi.</p>
+                    </div>
+                    <div class="roster-filter-pills">
+                        <button type="button" class="roster-filter-btn active" id="rosterFilterAll" onclick="setRosterFilter('all')">Semua</button>
+                        <button type="button" class="roster-filter-btn" id="rosterFilterIncomplete" onclick="setRosterFilter('incomplete')">Dalam Proses</button>
+                        <button type="button" class="roster-filter-btn" id="rosterFilterComplete" onclick="setRosterFilter('complete')">Tuntas (10/10)</button>
+                    </div>
+                </div>
+                <div class="staff-roster-grid" id="storeStaffRosterGrid"></div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+                <h3 style="margin: 0; font-size: 14px;">Pilih Modul Kompetensi untuk Evaluasi: <span id="selectedStaffPhaseBadge" style="color: var(--primary);"></span></h3>
+            </div>
             <div class="phase-grid" id="phaseGridContainer"></div>
         </div>
 
         <div id="phaseFormView" class="assessment-view">
-            <button type="button" class="back-btn" onclick="backToDashboard()">← Kembali ke Menu Fase</button>
+            <button type="button" class="back-btn" onclick="backToDashboard()">← Kembali ke Daftar Modul</button>
             <h2 id="activePhaseTitle" style="color: var(--primary); margin-top: 0; font-size: 18px;"></h2>
             <div id="phaseQuestionsContainer"></div>
             
             <div id="floatingSubmitWrapper" style="display: none;">
                 <div class="floating-submit-container">
-                    <button type="button" class="submit-phase-btn" onclick="submitCurrentPhase()">✓ Simpan & Kirim ke Google Sheets</button>
+                    <button type="button" class="submit-phase-btn" onclick="submitCurrentPhase()">✓ Simpan & Kirim Hasil Evaluasi</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- TAB 2: SUMMARY & CHART ANALITIK -->
+    <!-- TAB 2: ANALISIS INDIVIDU & GRAFIK -->
     <div id="summaryTab" class="tab-content">
         
-        <!-- PANDUAN AWAL JIKA TOKO/STAFF BELUM DIPILIH -->
-        <div id="summaryUnselectedState" style="text-align: center; padding: 40px 20px; background: var(--gray-bg); border: 1.5px dashed var(--border); border-radius: 12px; margin-bottom: 20px;">
-            <div style="font-size: 32px; margin-bottom: 10px;">👆</div>
-            <h3 style="color: var(--primary); margin: 0 0 6px 0; font-size: 15px;">Silakan Pilih Toko dan Nama Staff Terlebih Dahulu</h3>
-            <p style="font-size: 12px; color: var(--text-secondary); margin: 0;">Ringkasan metrik, grafik performa, dan rekapitulasi coaching staff akan muncul secara otomatis di sini.</p>
+        <div id="summaryUnselectedState" style="text-align: center; padding: 40px 20px; background: var(--card); border: 1.5px dashed var(--border); border-radius: 12px; margin-bottom: 20px;">
+            <div style="font-size: 32px; margin-bottom: 10px;">📋</div>
+            <h3 style="color: var(--primary); margin: 0 0 6px 0; font-size: 15px;">Pilih Gerai dan Sales Assistant Terlebih Dahulu</h3>
+            <p style="font-size: 12px; color: var(--text-secondary); margin: 0;">Profil skor kompetensi, grafik per modul, serta riwayat coaching akan ditampilkan secara otomatis.</p>
         </div>
 
-        <!-- KONTEN ANALITIK SUMMARY (Hanya Tampil Jika Toko & Staff Dipilih) -->
         <div id="summaryContentBody" class="summary-container" style="display: none;">
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px;">
-                <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px; text-align: center;">
-                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 600;">SKOR AKHIR STAFF</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
+                <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">SKOR KOMPETENSI INDIVIDU</div>
                     <div id="summaryTotalScore" style="font-size: 18px; font-weight: 700; color: var(--primary); margin-top: 4px;">0 / 100</div>
                 </div>
-                <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px; text-align: center;">
-                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 600;">FASE SELESAI STAFF</div>
+                <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">MODUL TUNTAS</div>
                     <div id="summaryCompletedPhases" style="font-size: 18px; font-weight: 700; color: var(--success); margin-top: 4px;">0 / 10</div>
                 </div>
-                <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px; text-align: center;">
-                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 600;">RATA-RATA SKOR TOKO</div>
-                    <div id="summaryStoreAvgScore" style="font-size: 18px; font-weight: 700; color: #f59e0b; margin-top: 4px;">0 Poin</div>
+                <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">RATA-RATA SKOR GERAI</div>
+                    <div id="summaryStoreAvgScore" style="font-size: 18px; font-weight: 700; color: #0284c7; margin-top: 4px;">0 Poin</div>
                 </div>
-                <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px; text-align: center;">
-                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 600;">KELULUSAN TOKO</div>
-                    <div id="summaryStoreCompletion" style="font-size: 18px; font-weight: 700; color: #a21caf; margin-top: 4px;">0%</div>
+                <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">KEPATUHAN TIM GERAI</div>
+                    <div id="summaryStoreCompletion" style="font-size: 18px; font-weight: 700; color: #4f46e5; margin-top: 4px;">0%</div>
                 </div>
             </div>
 
             <div class="summary-card">
-                <h3>📈 Grafik Performa Per Fase Asesmen (Staff Terpilih)</h3>
+                <h3>📈 Visualisasi Skor Per Modul Kompetensi</h3>
                 <div class="chart-wrapper">
                     <canvas id="performanceChart"></canvas>
                 </div>
             </div>
 
-            <!-- TABEL 1: REKAPITULASI COACHING RUTIN -->
             <div class="summary-card">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 12px;">
-                    <h3 style="margin: 0; font-size: 14px;">📋 Rekapitulasi Coaching Bulanan: <span id="activeStaffLabel" style="color: var(--primary); font-weight: 700;">(Belum dipilih)</span></h3>
+                    <h3 style="margin: 0; font-size: 14px;">📋 Rekapitulasi Evaluasi Bulanan: <span id="activeStaffLabel" style="color: var(--primary); font-weight: 700;">(Belum dipilih)</span></h3>
                     <div style="display: flex; gap: 8px;">
-                        <button type="button" class="excel-btn" onclick="exportTableToExcel('summaryTableBody', 'Rekap_Coaching_Staff.csv')">📥 Export Excel</button>
+                        <button type="button" class="excel-btn" onclick="exportTableToExcel('summaryTableBody', 'Rekap_Kompetensi_Individu.xlsx')">📥 Unduh Excel</button>
                     </div>
                 </div>
                 <div class="table-responsive">
                     <table class="data-table" id="tableSummaryCoaching">
                         <thead>
                             <tr>
-                                <th>Fase Asesmen</th>
+                                <th>Modul Kompetensi</th>
                                 <th>Status</th>
-                                <th>Poin</th>
-                                <th>Catatan Trainer</th>
+                                <th>Perolehan Poin</th>
+                                <th>Catatan Evaluator</th>
                             </tr>
                         </thead>
                         <tbody id="summaryTableBody">
-                            <tr><td colspan="4" style="text-align: center; color: var(--text-secondary);">Silakan pilih Toko & Staff di atas untuk memuat data rekap.</td></tr>
+                            <tr><td colspan="4" style="text-align: center; color: var(--text-secondary);">Pilih Gerai & Sales Assistant untuk memuat rincian.</td></tr>
                         </tbody>
                     </table>
                 </div>
             </div>
 
-            <!-- TABEL 2: RIWAYAT AUDIT / MYSTERY SHOPPER TERPISAH -->
-            <div class="summary-card" style="border: 1.5px dashed #7c3aed;">
+            <div class="summary-card" style="border: 1.5px dashed #4f46e5;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                    <h3 style="margin: 0; font-size: 14px; color: #7c3aed;">🕵️‍♂️ Riwayat Temuan Audit & Mystery Shopper</h3>
-                    <button type="button" class="excel-btn" onclick="exportTableToExcel('auditTableBody', 'Riwayat_Audit.csv')">📥 Export Excel</button>
+                    <h3 style="margin: 0; font-size: 14px; color: #4f46e5;">🛡️ Riwayat Audit Lapangan & Mystery Shopper</h3>
+                    <button type="button" class="excel-btn" onclick="exportTableToExcel('auditTableBody', 'Riwayat_Audit_Kualitas.xlsx')">📥 Unduh Excel</button>
                 </div>
                 <div class="table-responsive">
                     <table class="data-table" id="tableAuditHistory">
                         <thead>
                             <tr>
                                 <th>Tanggal Audit</th>
-                                <th>Fase Dinilai</th>
-                                <th>Nama Auditor</th>
+                                <th>Modul Dievaluasi</th>
+                                <th>Evaluator</th>
                                 <th>Poin</th>
-                                <th>Catatan Temuan / Penilaian</th>
+                                <th>Catatan Temuan</th>
                             </tr>
                         </thead>
                         <tbody id="auditTableBody">
-                            <tr><td colspan="5" style="text-align: center; color: var(--text-secondary);">Belum ada riwayat audit Mystery Shopper untuk staff ini pada bulan ini.</td></tr>
+                            <tr><td colspan="5" style="text-align: center; color: var(--text-secondary);">Belum terdapat catatan audit untuk periode ini.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -728,22 +991,22 @@
 
             <div class="summary-card">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 12px;">
-                    <h3 style="margin: 0; font-size: 14px;">👥 Tabel Progress Keseluruhan Staff di Toko Ini</h3>
-                    <button type="button" class="excel-btn" onclick="exportTableToExcel('storeProgressTableBody', 'Progress_Staff_Toko.csv')">📥 Export Excel</button>
+                    <h3 style="margin: 0; font-size: 14px;">👥 Ikhtisar Pencapaian Seluruh Tim di Gerai Ini</h3>
+                    <button type="button" class="excel-btn" onclick="exportTableToExcel('storeProgressTableBody', 'Ikhtisar_Tim_Gerai.xlsx')">📥 Unduh Excel</button>
                 </div>
                 <div class="table-responsive">
                     <table class="data-table" id="tableStoreStaffProgress">
                         <thead>
                             <tr>
-                                <th>Nama Staff</th>
-                                <th>Fase Selesai</th>
+                                <th>Nama Sales Assistant</th>
+                                <th>Modul Tuntas</th>
                                 <th>Total Skor</th>
-                                <th>Bulan / Periode</th>
+                                <th>Periode</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
                         <tbody id="storeProgressTableBody">
-                            <tr><td colspan="5" style="text-align: center; color: var(--text-secondary);">Silakan pilih Toko di atas untuk melihat progress staff.</td></tr>
+                            <tr><td colspan="5" style="text-align: center; color: var(--text-secondary);">Pilih Gerai untuk melihat pencapaian tim.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -751,72 +1014,71 @@
         </div>
     </div>
 
-    <!-- TAB 3: REKAPITULASI NASIONAL -->
+    <!-- TAB 3: PERFORMA NASIONAL -->
     <div id="allStoresTab" class="tab-content">
         <div class="summary-container">
-            <!-- TOOLBAR FILTER NASIONAL -->
-            <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 15px; border-radius: 8px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between;">
+            <div style="background: var(--card); border: 1px solid var(--border); padding: 15px; border-radius: 10px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between;">
                 <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; flex: 1;">
                     <div style="min-width: 170px;">
-                        <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">📅 Filter Bulan:</label>
-                        <select id="allStoresMonthFilter" onchange="renderAllStoresDashboard()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--card); color: var(--text);">
+                        <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">📅 Periode Laporan:</label>
+                        <select id="allStoresMonthFilter" onchange="renderAllStoresDashboard()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--gray-bg); color: var(--text);">
                         </select>
                     </div>
-                    <div style="min-width: 180px;">
-                        <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">🏢 Filter Nama Toko:</label>
-                        <select id="allStoresNameFilter" onchange="renderAllStoresDashboard()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--card); color: var(--text);">
-                            <option value="all">Semua Toko</option>
+                    <div style="min-width: 190px;">
+                        <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">🏢 Filter Gerai:</label>
+                        <select id="allStoresNameFilter" onchange="renderAllStoresDashboard()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--gray-bg); color: var(--text);">
+                            <option value="all">Seluruh Gerai Nasional</option>
                         </select>
                     </div>
                     <div>
-                        <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">Status Filter:</label>
-                        <select id="allStoresStatusFilter" onchange="renderAllStoresDashboard()" style="padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--card); color: var(--text);">
+                        <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">Status Penyelesaian:</label>
+                        <select id="allStoresStatusFilter" onchange="renderAllStoresDashboard()" style="padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--gray-bg); color: var(--text);">
                             <option value="all">Semua Status</option>
-                            <option value="completed">Selesai 100%</option>
+                            <option value="completed">Tuntas (100%)</option>
                             <option value="inprogress">Dalam Proses</option>
-                            <option value="notstarted">⚠️ Belum Ada Submit</option>
+                            <option value="notstarted">Belum Terjadwal</option>
                         </select>
                     </div>
                 </div>
             </div>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
-                <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px; text-align: center;">
-                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 600;">TOTAL TOKO</div>
+                <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">TOTAL GERAI TERDAFTAR</div>
                     <div id="statTotalStores" style="font-size: 18px; font-weight: 700; color: var(--primary); margin-top: 4px;">0</div>
                 </div>
-                <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px; text-align: center;">
-                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 600;">SELESAI (100%)</div>
+                <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">TUNTAS (100%)</div>
                     <div id="statCompletedStores" style="font-size: 18px; font-weight: 700; color: var(--success); margin-top: 4px;">0</div>
                 </div>
-                <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px; text-align: center;">
-                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 600;">BELUM SUBMIT</div>
-                    <div id="statUnstartedStores" style="font-size: 18px; font-weight: 700; color: #dc2626; margin-top: 4px;">0</div>
+                <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">BELUM TERJADWAL</div>
+                    <div id="statUnstartedStores" style="font-size: 18px; font-weight: 700; color: #e11d48; margin-top: 4px;">0</div>
                 </div>
-                <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px; text-align: center;">
-                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 600;">TOKO AKTIF SUBMIT</div>
-                    <div id="statActiveStores" style="font-size: 18px; font-weight: 700; color: #f59e0b; margin-top: 4px;">0 Toko</div>
+                <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">GERAI AKTIF EVALUASI</div>
+                    <div id="statActiveStores" style="font-size: 18px; font-weight: 700; color: #0284c7; margin-top: 4px;">0 Gerai</div>
                 </div>
             </div>
 
-            <!-- LEADERBOARD TOP 10 TOKO NASIONAL -->
+            <!-- LEADERBOARD TOP 10 GERAI NASIONAL -->
             <div class="summary-card" style="margin: 0;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <h3 style="color: var(--success); margin: 0;">🏆 Leaderboard Top 10 Toko (Nasional)</h3>
-                    <button type="button" class="excel-btn" onclick="exportTableToExcel('nationalLeaderboardTableBody', 'Leaderboard_Top10_Toko.csv')">📥 Export Excel</button>
+                    <h3 style="color: var(--primary); margin: 0;">🏆 Peringkat 10 Gerai Terbaik (Nasional)</h3>
+                    <button type="button" class="excel-btn" onclick="exportTableToExcel('nationalLeaderboardTableBody', 'Peringkat_Top10_Gerai.xlsx')">📥 Unduh Excel</button>
                 </div>
                 <div class="table-responsive">
                     <table class="data-table">
                         <thead>
                             <tr>
                                 <th>Peringkat</th>
-                                <th>Nama Toko</th>
-                                <th>Staff Selesai / Total Staff</th>
+                                <th>Nama Gerai</th>
+                                <th>Karyawan Tuntas / Total</th>
                                 <th>Rata-Rata Skor</th>
                             </tr>
                         </thead>
                         <tbody id="nationalLeaderboardTableBody">
-                            <tr><td colspan="4" style="text-align: center; color: var(--text-secondary);">Memuat leaderboard...</td></tr>
+                            <tr><td colspan="4" style="text-align: center; color: var(--text-secondary);">Memuat peringkat nasional...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -824,37 +1086,36 @@
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
                 <div class="summary-card" style="margin: 0;">
-                    <h3>📊 Status Pengerjaan Toko Nasional</h3>
+                    <h3>📊 Distribusi Status Penyelesaian Gerai</h3>
                     <div class="chart-wrapper">
                         <canvas id="allStoresChart"></canvas>
                     </div>
                 </div>
                 <div class="summary-card" style="margin: 0;">
-                    <h3>📈 Capaian Rata-Rata Nasional per Fase</h3>
+                    <h3>📈 Rata-Rata Capaian Nasional per Modul</h3>
                     <div class="chart-wrapper">
                         <canvas id="phaseDoughnutChart"></canvas>
                     </div>
                 </div>
             </div>
 
-            <!-- TABEL RATA-RATA SKOR NASIONAL PER FASE -->
             <div class="summary-card">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                    <h3 style="margin: 0;">📈 Rata-Rata Skor Nasional per Fase Asesmen</h3>
-                    <button type="button" class="excel-btn" onclick="exportTableToExcel('phaseAverageTableBody', 'RataRata_Nasional_Per_Fase.csv')">📥 Export Excel</button>
+                    <h3 style="margin: 0;">📈 Indeks Rata-Rata Nasional per Modul Kompetensi</h3>
+                    <button type="button" class="excel-btn" onclick="exportTableToExcel('phaseAverageTableBody', 'Indeks_Nasional_Per_Modul.xlsx')">📥 Unduh Excel</button>
                 </div>
                 <div class="table-responsive">
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th>Fase Asesmen</th>
+                                <th>Modul Kompetensi</th>
                                 <th>Bobot Maksimal</th>
                                 <th>Rata-Rata Nasional</th>
                                 <th>Persentase Capaian</th>
                             </tr>
                         </thead>
                         <tbody id="phaseAverageTableBody">
-                            <tr><td colspan="4" style="text-align: center; color: var(--text-secondary);">Memuat data rata-rata fase...</td></tr>
+                            <tr><td colspan="4" style="text-align: center; color: var(--text-secondary);">Memuat indeks rata-rata modul...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -862,123 +1123,174 @@
         </div>
     </div>
 
-    <!-- TAB 4: MENU PROGRESS SELURUH TOKO & SUMMARY TRAINER HO -->
+    <!-- TAB 4: PROGRES GERAI (PERBANDINGAN TRAINER HO HANYA MUNCUL DI MODE ADMIN) -->
     <div id="storeProgressTab" class="tab-content">
         <div class="summary-container">
             
-            <!-- TOOLBAR FILTER BULAN & TRAINER HO -->
-            <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                <div style="min-width: 200px;">
-                    <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">📅 Filter Bulan Progress Toko:</label>
-                    <select id="storeProgressMonthFilter" onchange="renderStoreProgressTab()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--card); color: var(--text);">
+            <!-- SUB-TAB NAVIGATION (Hanya Muncul Saat Mode Admin Aktif) -->
+            <div class="subtab-bar" id="storeProgressSubtabBar" style="display: none;">
+                <button type="button" class="subtab-btn active" id="subtabBtnStores" onclick="switchStoreProgressSubTab('stores')">
+                    <span>🏢</span>
+                    <span>Progres & Kepatuhan Gerai</span>
+                </button>
+                <button type="button" class="subtab-btn" id="subtabBtnTrainers" onclick="switchStoreProgressSubTab('trainers')">
+                    <span>👑</span>
+                    <span>Perbandingan Kinerja Trainer HO (Admin)</span>
+                </button>
+            </div>
+
+            <!-- TOOLBAR FILTER -->
+            <div style="background: var(--card); border: 1px solid var(--border); padding: 14px; border-radius: 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <div style="min-width: 170px;">
+                    <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">📅 Periode Laporan:</label>
+                    <select id="storeProgressMonthFilter" onchange="renderStoreProgressTab()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--gray-bg); color: var(--text);">
                     </select>
                 </div>
-                <div style="min-width: 220px;">
-                    <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">👤 Filter Trainer HO:</label>
-                    <select id="storeProgressTrainerFilter" onchange="renderStoreProgressTab()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--card); color: var(--text);">
-                        <option value="all">Semua Trainer HO</option>
+                <div style="min-width: 190px;">
+                    <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">👤 Trainer Pembina (HO):</label>
+                    <select id="storeProgressTrainerFilter" onchange="renderStoreProgressTab()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--gray-bg); color: var(--text);">
+                        <option value="all">Seluruh Trainer HO</option>
                     </select>
+                </div>
+                <div id="storeProgressStatusWrap" style="min-width: 165px;">
+                    <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">🎯 Status Gerai:</label>
+                    <select id="storeProgressStatusFilter" onchange="renderStoreProgressTab()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--gray-bg); color: var(--text);">
+                        <option value="all">Semua Status</option>
+                        <option value="completed">Tuntas (100%)</option>
+                        <option value="inprogress">Dalam Proses</option>
+                        <option value="notstarted">Belum Terjadwal</option>
+                    </select>
+                </div>
+                <div id="storeProgressSearchWrap" style="flex: 1; min-width: 180px;">
+                    <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">🔍 Pencarian Gerai:</label>
+                    <input type="text" id="storeProgressSearchInput" oninput="renderStoreProgressTab()" placeholder="Cari kode atau nama gerai..." style="width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--gray-bg); color: var(--text); box-sizing: border-box;">
                 </div>
             </div>
 
-            <!-- KOTAK SUMMARY MASING-MASING TRAINER HO (DARI KOLOM MASTER) -->
-            <div class="summary-card" style="margin: 0; background: linear-gradient(135deg, rgba(0, 113, 227, 0.05), rgba(52, 199, 89, 0.05)); border: 1.5px solid var(--primary);">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 10px;">
-                    <h3 style="color: var(--primary); margin: 0;">👑 Ringkasan Performa Masing-Masing Trainer HO (Dari Master Karyawan)</h3>
-                    <div style="display: flex; gap: 8px;">
-                        <button type="button" class="wa-btn" onclick="copyAllTrainerSummaryToWA()">💬 Copy Ringkasan ke WA</button>
-                        <button type="button" class="excel-btn" onclick="exportTableToExcel('trainerSummaryTableBody', 'Ringkasan_Trainer_HO.csv')">📥 Export Excel</button>
+            <!-- SUB-VIEW A: PROGRES PER GERAI -->
+            <div id="storeSubViewStores" style="display: flex; flex-direction: column; gap: 15px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px;">
+                    <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">GERAI DITAMPILKAN</div>
+                        <div id="spKpiStores" style="font-size: 18px; font-weight: 700; color: var(--primary); margin-top: 4px;">0 Gerai</div>
+                    </div>
+                    <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">KARYAWAN TUNTAS / TOTAL</div>
+                        <div id="spKpiStaff" style="font-size: 18px; font-weight: 700; color: var(--success); margin-top: 4px;">0 / 0</div>
+                    </div>
+                    <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">RATA-RATA SKOR</div>
+                        <div id="spKpiAvgScore" style="font-size: 18px; font-weight: 700; color: #0284c7; margin-top: 4px;">0 Poin</div>
+                    </div>
+                    <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">TINGKAT KEPATUHAN</div>
+                        <div id="spKpiCompliance" style="font-size: 18px; font-weight: 700; color: var(--primary); margin-top: 4px;">0%</div>
                     </div>
                 </div>
-                <p style="font-size: 11px; color: var(--text-secondary); margin-top: 0; margin-bottom: 15px;">
-                    💡 <i>Data Trainer HO dipetakan langsung dari master karyawan, dibandingkan dengan submit aktual, menampilkan total toko, total staff, staff selesai, dan rata-rata skor aktif.</i>
-                </p>
-                <div class="table-responsive">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Nama Trainer HO</th>
-                                <th style="text-align: center;">Jumlah Toko Binaan</th>
-                                <th style="text-align: center;">Total Staff Binaan</th>
-                                <th style="text-align: center;">Staff Selesai 100%</th>
-                                <th style="text-align: center;">Rata-Rata Skor Binaan</th>
-                                <th style="text-align: center;">Tingkat Kepatuhan (Completion Rate)</th>
-                                <th style="text-align: center; width: 90px;">Aksi WA</th>
-                            </tr>
-                        </thead>
-                        <tbody id="trainerSummaryTableBody">
-                            <tr><td colspan="7" style="text-align: center; color: var(--text-secondary);">Memuat ringkasan trainer HO...</td></tr>
-                        </tbody>
-                    </table>
+
+                <!-- TABEL PROGRES GERAI -->
+                <div class="summary-card" style="margin: 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+                        <h3 style="margin: 0; color: var(--primary);">🏢 Daftar Progres & Skor Kompetensi Gerai</h3>
+                        <button type="button" class="excel-btn" onclick="exportTableToExcel('allStoresDetailedTableBody', 'Progres_Kepatuhan_Gerai.xlsx')">📥 Unduh Excel</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 45px; text-align: center;">No</th>
+                                    <th class="sortable-th" onclick="toggleStoreSort('name')">Nama Gerai ⇅</th>
+                                    <th style="width: 145px;">Trainer Pembina</th>
+                                    <th style="width: 90px; text-align: center;">Jumlah Tim</th>
+                                    <th class="sortable-th" style="width: 115px; text-align: center;" onclick="toggleStoreSort('score')">Rata-Rata Skor ⇅</th>
+                                    <th class="sortable-th" style="min-width: 240px;" onclick="toggleStoreSort('pct')">Indikator Progres ⇅</th>
+                                    <th style="width: 105px; text-align: center;">Rincian</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allStoresDetailedTableBody">
+                                <tr><td colspan="7" style="text-align: center; color: var(--primary);">Memuat matriks progres gerai...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
-            <!-- TABEL UTAMA PROGRESS SELURUH TOKO -->
-            <div class="summary-card" style="margin: 0;">
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 12px;">
-                    <h3 style="margin: 0; color: var(--primary);">🏢 Rekapitulasi Performa & Progress Seluruh Toko Nasional</h3>
-                    <button type="button" class="excel-btn" onclick="exportTableToExcel('allStoresDetailedTableBody', 'Progress_Seluruh_Toko.csv')">📥 Export Excel</button>
-                </div>
-                <div class="table-responsive">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th style="width: 45px; text-align: center;">No</th>
-                                <th>Nama Toko / Store</th>
-                                <th style="width: 85px; text-align: center;">Total Staff</th>
-                                <th style="width: 100px; text-align: center;">Rata-Rata Skor</th>
-                                <th style="min-width: 250px;">Progress Bar Gauge</th>
-                                <th style="width: 100px; text-align: center;">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="allStoresDetailedTableBody">
-                            <tr><td colspan="6" style="text-align: center; color: var(--primary);">⏳ Memuat progress toko...</td></tr>
-                        </tbody>
-                    </table>
+            <!-- SUB-VIEW B: PERBANDINGAN TRAINER HO (KHUSUS MODE ADMIN) -->
+            <div id="storeSubViewTrainers" style="display: none;">
+                <div class="summary-card" style="margin: 0; border: 1.5px solid var(--primary);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 10px;">
+                        <h3 style="color: var(--primary); margin: 0;">👑 Rekapitulasi & Perbandingan Kinerja Trainer HO</h3>
+                        <div style="display: flex; gap: 8px;">
+                            <button type="button" class="wa-btn" onclick="copyAllTrainerSummaryToWA()">💬 Salin Ringkasan WA</button>
+                            <button type="button" class="excel-btn" onclick="exportTableToExcel('trainerSummaryTableBody', 'Perbandingan_Kinerja_Trainer_HO.xlsx')">📥 Unduh Excel</button>
+                        </div>
+                    </div>
+                    <p style="font-size: 11px; color: var(--text-secondary); margin-top: 0; margin-bottom: 15px;">
+                        Pilih nama Trainer HO pada tabel di bawah untuk langsung meninjau daftar gerai binaannya.
+                    </p>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Nama Trainer HO</th>
+                                    <th style="text-align: center;">Gerai Binaan</th>
+                                    <th style="text-align: center;">Total Karyawan</th>
+                                    <th style="text-align: center;">Tuntas 100%</th>
+                                    <th style="text-align: center;">Rata-Rata Skor</th>
+                                    <th style="text-align: center;">Tingkat Kepatuhan</th>
+                                    <th style="text-align: center; width: 95px;">Laporan WA</th>
+                                </tr>
+                            </thead>
+                            <tbody id="trainerSummaryTableBody">
+                                <tr><td colspan="7" style="text-align: center; color: var(--text-secondary);">Memuat data perbandingan Trainer HO...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
+
         </div>
     </div>
 
-    <!-- TAB 5: MENU KHUSUS EXPORT PPT SECARA KESELURUHAN -->
+    <!-- TAB 5: LAPORAN EKSEKUTIF PPT -->
     <div id="exportPptTab" class="tab-content">
         <div class="summary-container">
-            <div class="summary-card" style="border: 2px solid #ea580c; background: rgba(234, 88, 12, 0.03);">
-                <h3 style="color: #ea580c; margin-bottom: 10px;">📑 Pusat Eksekutif Export PowerPoint (PPT) Nasional</h3>
+            <div class="summary-card" style="border: 1.5px solid var(--primary);">
+                <h3 style="color: var(--primary); margin-bottom: 10px;">📑 Pusat Pembuatan Presentasi Eksekutif (PowerPoint)</h3>
                 <p style="font-size: 12px; color: var(--text); line-height: 1.6; margin-bottom: 20px;">
-                    Menu ini menyediakan pembuatan file presentasi PowerPoint (.pptx) secara komprehensif berdasarkan data nasional dan progress toko Anda sesuai 6 urutan slide:
+                    Susun laporan presentasi PowerPoint (.pptx) secara otomatis berdasarkan data performa nasional terkini dalam struktur slide terpadu:
                 </p>
                 
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 25px;">
-                    <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 8px;">
-                        <div style="font-weight: bold; color: #ea580c; font-size: 12px;">1. Data Summary Nasional</div>
+                    <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px;">
+                        <div style="font-weight: 700; color: var(--primary); font-size: 12px;">1. Ikhtisar Performa Nasional</div>
                     </div>
-                    <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 8px;">
-                        <div style="font-weight: bold; color: #ea580c; font-size: 12px;">2. Leaderboard Top 10 Toko</div>
+                    <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px;">
+                        <div style="font-weight: 700; color: var(--primary); font-size: 12px;">2. Peringkat 10 Gerai Terbaik</div>
                     </div>
-                    <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 8px;">
-                        <div style="font-weight: bold; color: #ea580c; font-size: 12px;">3. Rata-Rata Skor Nasional per Fase</div>
+                    <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px;">
+                        <div style="font-weight: 700; color: var(--primary); font-size: 12px;">3. Indeks Rata-Rata per Modul</div>
                     </div>
-                    <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 8px;">
-                        <div style="font-weight: bold; color: #ea580c; font-size: 12px;">4. Chart Visualisasi Nasional</div>
+                    <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px;">
+                        <div style="font-weight: 700; color: var(--primary); font-size: 12px;">4. Visualisasi Distribusi Gerai</div>
                     </div>
-                    <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 8px;">
-                        <div style="font-weight: bold; color: #ea580c; font-size: 12px;">5. Ringkasan Performa Trainer HO</div>
+                    <div id="pptTrainerSlideCard" style="display: none; background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px;">
+                        <div style="font-weight: 700; color: var(--primary); font-size: 12px;">5. Rekapitulasi Trainer HO (Admin)</div>
                     </div>
-                    <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 8px;">
-                        <div style="font-weight: bold; color: #ea580c; font-size: 12px;">6. Rekapitulasi Progress Seluruh Toko</div>
+                    <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px;">
+                        <div style="font-weight: 700; color: var(--primary); font-size: 12px;">• Rekapitulasi Seluruh Gerai</div>
                     </div>
                 </div>
 
-                <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap; background: var(--card); padding: 20px; border-radius: 8px; border: 1px solid var(--border);">
+                <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap; background: var(--gray-bg); padding: 20px; border-radius: 8px; border: 1px solid var(--border);">
                     <div style="flex: 1; min-width: 200px;">
-                        <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 5px;">Pilih Periode Bulan Laporan PPT:</label>
-                        <select id="pptExportMonthSelect" style="width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; background: var(--gray-bg); color: var(--text);">
+                        <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 5px;">Pilih Periode Laporan Presentasi:</label>
+                        <select id="pptExportMonthSelect" style="width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; background: var(--card); color: var(--text);">
                         </select>
                     </div>
                     <div>
-                        <button type="button" onclick="exportFullNationalPPT()" style="background: #ea580c; color: white; border: none; padding: 10px 20px; font-weight: bold; border-radius: 8px; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 8px;">
-                            <span>📑</span> Generate & Download PPT Executive Keseluruhan
+                        <button type="button" onclick="exportFullNationalPPT()" style="background: var(--primary-gradient); color: white; border: none; padding: 10px 20px; font-weight: bold; border-radius: 8px; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);">
+                            <span>📑</span> Unduh Laporan Eksekutif (.PPTX)
                         </button>
                     </div>
                 </div>
@@ -986,41 +1298,43 @@
         </div>
     </div>
 
-    <!-- MODAL POPUP DETAIL STAFF TOKO -->
+    <!-- MODAL POPUP DETAIL KARYAWAN GERAI -->
     <div id="storeStaffModal" class="modal-overlay">
         <div class="modal-card">
             <div class="modal-header">
-                <h3 id="modalStoreTitle">Detail Progress Staff Toko</h3>
+                <h3 id="modalStoreTitle">Rincian Penyelesaian Tim Gerai</h3>
                 <button type="button" class="close-modal-btn" onclick="closeStoreStaffModal()">×</button>
             </div>
-            <div id="modalStoreContent">
-                <!-- Konten dinamis staff selesai & belum -->
-            </div>
+            <div id="modalStoreContent"></div>
         </div>
     </div>
 
     <!-- FOOTER & CREDIT -->
     <footer class="app-footer">
         <div>Framework by Bu Alia | Developed by <span>Novi Riyanto</span></div>
-        <div style="margin-top: 4px; font-size: 10px;">Digimap Assessment & Performance Dashboard System</div>
+        <div style="margin-top: 4px; font-size: 10px;">Digimap Retail Competency & Performance Analytics System</div>
     </footer>
 
 </main>
 
 <script>
-    // URL Web App Google Apps Script yang baru dideploy
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyTG6UGBb9lHs_E8bB507Fb98RHsAu75isf5Iy7KK6pebSazT7Vsvl-UHLxcNolGVZn/exec";
 
     let masterEmployees = [];
     let globalHistoryData = [];
+    let isInitialDataLoaded = false;
+
     let performanceChart = null;
     let allStoresChart = null;
     let phaseDoughnutChart = null;
-    let currentStaffHistoryCache = [];
+    let currentRosterFilter = 'all';
+    let currentStoreProgressSubTab = 'stores';
     let isAuditorMode = false;
-    let storeStaffCacheMap = {}; 
+    let storeStaffCacheMap = {};
+    let storeSortField = 'name';
+    let storeSortAsc = true;
 
-    // Daftar Lengkap 104 Toko Digimap (M118 s.d. M297)
+    // Daftar Lengkap 104 Gerai Digimap (M118 s.d. M297)
     const additionalStores = [
         "M118 Digimap Pondok Indah Mall 3", "M119 Digimap Centrepoint Mall Medan", "M120 Digimap Sun Plaza Medan", 
         "M121 Digimap Tunjungan Plaza 3 Surabaya", "M122 Digimap Galaxy Mall Surabaya", "M123 Digimap Mall Bali Galeria", 
@@ -1158,11 +1472,12 @@
         populateMonthDropdowns();
         fetchWeather();
 
-        fetchMasterAndStores();
         initDashboard();
         initChart();
         initAllStoresChart();
         initPhaseDoughnutChart();
+
+        preloadAllInitialData(false);
     };
 
     function updateUniversalLoading(percent, text) {
@@ -1183,16 +1498,20 @@
         if (bar) bar.classList.remove('active');
     }
 
-    function fetchMasterAndStores() {
-        updateUniversalLoading(30, "Menghubungkan server master karyawan...");
-        
-        fetch(WEB_APP_URL)
-        .then(res => res.json())
-        .then(data => {
-            updateUniversalLoading(75, "Memproses data 104 toko...");
-            masterEmployees = data;
-            
-            let fetchedStores = data.map(item => item.store ? item.store.trim() : "").filter(Boolean);
+    function preloadAllInitialData(isManualRefresh = false) {
+        updateUniversalLoading(25, isManualRefresh ? "Memperbarui basis data penilaian dari server pusat..." : "Menyinkronkan direktori karyawan dan basis data penilaian nasional...");
+
+        Promise.all([
+            fetch(WEB_APP_URL).then(r => r.json()),
+            fetch(`${WEB_APP_URL}?action=getHistory`).then(r => r.json())
+        ])
+        .then(([empData, histData]) => {
+            updateUniversalLoading(80, "Menyiapkan analitik kinerja nasional dan gerai...");
+            masterEmployees = Array.isArray(empData) ? empData : [];
+            globalHistoryData = Array.isArray(histData) ? histData : [];
+            isInitialDataLoaded = true;
+
+            let fetchedStores = masterEmployees.map(item => item.store ? item.store.trim() : "").filter(Boolean);
             let combinedStores = [...new Set([...fetchedStores, ...additionalStores])].sort();
             
             let storeDatalist = document.getElementById('storeListOptions');
@@ -1203,14 +1522,14 @@
 
             const allStoresNameFilter = document.getElementById('allStoresNameFilter');
             if(allStoresNameFilter) {
-                allStoresNameFilter.innerHTML = `<option value="all">Semua Toko</option>`;
+                allStoresNameFilter.innerHTML = `<option value="all">Seluruh Gerai Nasional</option>`;
                 combinedStores.forEach(st => {
                     allStoresNameFilter.innerHTML += `<option value="${st}">${st}</option>`;
                 });
             }
 
             let trainers = [];
-            data.forEach(item => {
+            masterEmployees.forEach(item => {
                 let rawTr = item['Trainer HO'] || item['trainerHO'] || item['Trainer_HO'];
                 if (!rawTr) {
                     for (let key in item) {
@@ -1224,21 +1543,31 @@
                     trainers.push(String(rawTr).trim());
                 }
             });
-            trainers = [...new Set(trainers)];
+            trainers = [...new Set(trainers)].sort();
 
             let trainerSelect = document.getElementById('storeProgressTrainerFilter');
             if (trainerSelect) {
-                trainerSelect.innerHTML = `<option value="all">Semua Trainer HO</option>`;
+                let prevTrainer = trainerSelect.value;
+                trainerSelect.innerHTML = `<option value="all">Seluruh Trainer HO</option>`;
                 trainers.forEach(tr => {
                     trainerSelect.innerHTML += `<option value="${tr}">${tr}</option>`;
                 });
+                if (prevTrainer && trainers.includes(prevTrainer)) {
+                    trainerSelect.value = prevTrainer;
+                }
             }
 
-            updateUniversalLoading(100, "Selesai");
-            setTimeout(() => hideUniversalLoading(), 400);
+            let nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            const syncEl = document.getElementById('lastSyncLabel');
+            if (syncEl) syncEl.innerText = `Terakhir sinkron: ${nowTime} WIB`;
+
+            refreshActiveViewsFromMemory();
+
+            updateUniversalLoading(100, "Sinkronisasi selesai. Seluruh modul siap digunakan.");
+            setTimeout(() => hideUniversalLoading(), 500);
         })
         .catch(err => {
-            console.log("Gagal memuat master karyawan:", err);
+            console.log("Gagal memuat data awal:", err);
             let storeDatalist = document.getElementById('storeListOptions');
             storeDatalist.innerHTML = '';
             additionalStores.forEach(store => {
@@ -1246,6 +1575,22 @@
             });
             hideUniversalLoading();
         });
+    }
+
+    function refreshActiveViewsFromMemory() {
+        const storeVal = document.getElementById('storeInput').value.trim();
+        if (storeVal) {
+            onStoreChange(true);
+        }
+        if (document.getElementById('summaryTab').classList.contains('active')) {
+            updateSummaryView();
+        }
+        if (document.getElementById('allStoresTab').classList.contains('active')) {
+            renderAllStoresDashboard();
+        }
+        if (document.getElementById('storeProgressTab').classList.contains('active')) {
+            renderStoreProgressTab();
+        }
     }
 
     function populateMonthDropdowns() {
@@ -1288,16 +1633,34 @@
         });
     }
 
+    function updateAdminVisibility() {
+        const subtabBar = document.getElementById('storeProgressSubtabBar');
+        const pptTrainerCard = document.getElementById('pptTrainerSlideCard');
+
+        if (isAuditorMode) {
+            if (subtabBar) subtabBar.style.display = 'flex';
+            if (pptTrainerCard) pptTrainerCard.style.display = 'block';
+        } else {
+            if (subtabBar) subtabBar.style.display = 'none';
+            if (pptTrainerCard) pptTrainerCard.style.display = 'none';
+            switchStoreProgressSubTab('stores');
+        }
+    }
+
     function promptAuditorLogin() {
-        let pin = prompt("🔐 Masukkan PIN Akses Auditor / Mystery Shopper:");
+        let pin = prompt("🔐 Masukkan Kode Akses Mode Admin / Auditor:");
         if (pin === "3333") {
             isAuditorMode = true;
             document.getElementById('auditorIndicator').style.display = 'block';
             document.getElementById('auditorControlPanel').style.display = 'block';
-            alert("✅ Mode Auditor Berhasil Diaktifkan!");
+            updateAdminVisibility();
+            alert("✅ Mode Admin / Auditor Berhasil Diaktifkan.");
             initDashboard();
+            if (document.getElementById('storeProgressTab').classList.contains('active')) {
+                renderStoreProgressTab();
+            }
         } else if (pin !== null) {
-            alert("❌ PIN Salah!");
+            alert("❌ Kode Akses Tidak Valid.");
         }
     }
 
@@ -1305,7 +1668,8 @@
         isAuditorMode = false;
         document.getElementById('auditorIndicator').style.display = 'none';
         document.getElementById('auditorControlPanel').style.display = 'none';
-        alert("🔒 Mode Auditor Dinonaktifkan.");
+        updateAdminVisibility();
+        alert("🔒 Mode Admin / Auditor Dinonaktifkan.");
         initDashboard();
     }
 
@@ -1315,14 +1679,14 @@
         .then(data => {
             if (data && data.current_weather) {
                 let temp = data.current_weather.temperature;
-                let text = `📍 Surabaya: ${temp}°C 🌤️`;
+                let text = `📍 Surabaya: ${temp}°C`;
                 document.getElementById('weatherWidgetText').innerText = text;
                 document.getElementById('weatherWidgetTextMobile').innerText = text;
             }
         })
-        .catch(err => {
-            document.getElementById('weatherWidgetText').innerText = "📍 Surabaya: Cuaca offline";
-            document.getElementById('weatherWidgetTextMobile').innerText = "📍 Surabaya: Cuaca offline";
+        .catch(() => {
+            document.getElementById('weatherWidgetText').innerText = "📍 Surabaya";
+            document.getElementById('weatherWidgetTextMobile').innerText = "📍 Surabaya";
         });
     }
 
@@ -1331,12 +1695,12 @@
         const currentTheme = html.getAttribute('data-theme');
         if (currentTheme === 'dark') {
             html.setAttribute('data-theme', 'light');
-            document.getElementById('themeTextMobile').innerText = 'Dark';
-            document.getElementById('themeTextDesktop').innerText = 'Bright';
+            document.getElementById('themeTextMobile').innerText = 'Blue';
+            document.getElementById('themeTextDesktop').innerText = 'Royal Blue';
         } else {
             html.setAttribute('data-theme', 'dark');
-            document.getElementById('themeTextMobile').innerText = 'Bright';
-            document.getElementById('themeTextDesktop').innerText = 'Dark';
+            document.getElementById('themeTextMobile').innerText = 'Dark';
+            document.getElementById('themeTextDesktop').innerText = 'Midnight Blue';
         }
     }
 
@@ -1355,23 +1719,26 @@
         let combinedStores = [...new Set([...fetchedStores, ...additionalStores])];
         let matched = combinedStores.find(s => s.toLowerCase() === val.toLowerCase());
 
-        if (!matched) {
-            storeInput.value = val;
-            onStoreChange();
-        } else {
+        if (matched && storeInput.value !== matched) {
             storeInput.value = matched;
             onStoreChange();
         }
     }
 
-    function onStoreChange() {
-        const storeInputVal = document.getElementById('storeInput').value.trim().toLowerCase();
+    function onStoreChange(preserveStaffSelection = false) {
+        const storeRaw = document.getElementById('storeInput').value.trim();
+        const storeInputVal = storeRaw.toLowerCase();
         const staffSelect = document.getElementById('staffInput');
-        staffSelect.innerHTML = '<option value="">Pilih staff...</option>';
+        const prevStaff = preserveStaffSelection ? staffSelect.value : "";
 
+        staffSelect.innerHTML = '<option value="">Pilih Sales Assistant...</option>';
         resetAssessmentState();
 
-        if (!storeInputVal) return;
+        if (!storeInputVal) {
+            document.getElementById('storeStaffRosterSection').style.display = 'none';
+            initDashboard();
+            return;
+        }
 
         let filteredStaff = masterEmployees.filter(item => 
             item.store && item.store.trim().toLowerCase().includes(storeInputVal)
@@ -1384,58 +1751,11 @@
                 opt.text = staff.name.trim();
                 staffSelect.appendChild(opt);
             });
+            if (prevStaff) staffSelect.value = prevStaff;
+            applySelectedStaffFromMemory();
         } else {
-            staffSelect.innerHTML = '<option value="">Tidak ada staff di toko ini</option>';
-        }
-        
-        initDashboard();
-
-        if (document.getElementById('summaryTab').classList.contains('active')) {
-            updateSummaryView();
-        }
-    }
-
-    function onMonthFilterChange() {
-        checkStaffProgress();
-    }
-
-    function checkStaffProgress() {
-        resetAssessmentState();
-        
-        const store = document.getElementById('storeInput').value.trim();
-        const staffName = document.getElementById('staffInput').value;
-        const selectedMonthYear = document.getElementById('globalMonthFilter').value;
-
-        if (store && staffName && selectedMonthYear) {
-            updateUniversalLoading(40, "Memuat progress & riwayat staff...");
-
-            let url = `${WEB_APP_URL}?action=getHistory&store=${encodeURIComponent(store)}&staffName=${encodeURIComponent(staffName)}`;
-            fetch(url)
-            .then(res => res.json())
-            .then(historyData => {
-                updateUniversalLoading(90, "Memproses data riwayat...");
-                currentStaffHistoryCache = historyData;
-                historyData.forEach(item => {
-                    if (item.staffName && item.staffName.trim().toLowerCase() === staffName.toLowerCase()) {
-                        let cleanDate = item.coachingDate ? item.coachingDate.slice(0, 10) : "";
-                        let itemMonthYear = cleanDate ? cleanDate.slice(0, 7) : "";
-                        let jenisSesi = item.jenisSesi || "Coaching";
-                        if (item.phaseName && itemMonthYear === selectedMonthYear && jenisSesi === "Coaching") {
-                            completedPhases[item.phaseName] = true;
-                        }
-                    }
-                });
-                updateUniversalLoading(100, "Selesai");
-                setTimeout(() => hideUniversalLoading(), 400);
-                initDashboard();
-            })
-            .catch(err => {
-                console.log("Gagal memuat progress staff:", err);
-                hideUniversalLoading();
-                initDashboard();
-            });
-        } else {
-            currentStaffHistoryCache = [];
+            staffSelect.innerHTML = '<option value="">Tidak ada karyawan terdaftar di gerai ini</option>';
+            document.getElementById('storeStaffRosterSection').style.display = 'none';
             initDashboard();
         }
 
@@ -1444,17 +1764,177 @@
         }
     }
 
+    function getStoreHistoryFromMemory(storeName) {
+        let lowerStore = storeName.trim().toLowerCase();
+        return globalHistoryData.filter(item => 
+            item.store && item.store.trim().toLowerCase().includes(lowerStore)
+        );
+    }
+
+    function setRosterFilter(filterMode) {
+        currentRosterFilter = filterMode;
+        document.querySelectorAll('.roster-filter-btn').forEach(btn => btn.classList.remove('active'));
+        if (filterMode === 'all') document.getElementById('rosterFilterAll').classList.add('active');
+        if (filterMode === 'incomplete') document.getElementById('rosterFilterIncomplete').classList.add('active');
+        if (filterMode === 'complete') document.getElementById('rosterFilterComplete').classList.add('active');
+        renderStoreStaffRoster();
+    }
+
+    function selectStaffFromRoster(staffName) {
+        const staffSelect = document.getElementById('staffInput');
+        staffSelect.value = staffName;
+        checkStaffProgress();
+    }
+
+    function renderStoreStaffRoster() {
+        const storeRaw = document.getElementById('storeInput').value.trim();
+        const storeLower = storeRaw.toLowerCase();
+        const selectedMonthYear = document.getElementById('globalMonthFilter').value;
+        const selectedStaff = document.getElementById('staffInput').value;
+        const rosterSection = document.getElementById('storeStaffRosterSection');
+        const rosterGrid = document.getElementById('storeStaffRosterGrid');
+
+        if (!storeLower) {
+            rosterSection.style.display = 'none';
+            return;
+        }
+
+        let filteredStaff = masterEmployees.filter(item => 
+            item.store && item.store.trim().toLowerCase().includes(storeLower)
+        );
+
+        if (filteredStaff.length === 0) {
+            rosterSection.style.display = 'none';
+            return;
+        }
+
+        rosterSection.style.display = 'block';
+        document.getElementById('rosterStoreBadge').innerText = `(${storeRaw} • ${selectedMonthYear})`;
+
+        let storeHistory = getStoreHistoryFromMemory(storeRaw);
+        let totalPhasesCount = Object.keys(phasesData).length;
+        let countComplete = 0;
+        let countIncomplete = 0;
+
+        let staffStats = filteredStaff.map(emp => {
+            let empName = emp.name.trim();
+            let doneSet = new Set();
+            storeHistory.forEach(item => {
+                if (item.staffName && item.staffName.trim().toLowerCase() === empName.toLowerCase()) {
+                    let cleanDate = item.coachingDate ? item.coachingDate.slice(0, 10) : "";
+                    let itemMonth = cleanDate ? cleanDate.slice(0, 7) : "";
+                    let jenisSesi = item.jenisSesi || "Coaching";
+                    if (item.phaseName && itemMonth === selectedMonthYear && jenisSesi === "Coaching") {
+                        doneSet.add(item.phaseName);
+                    }
+                }
+            });
+            let doneCount = doneSet.size;
+            let isComplete = doneCount >= totalPhasesCount;
+            if (isComplete) countComplete++; else countIncomplete++;
+
+            return {
+                name: empName,
+                doneCount: doneCount,
+                totalPhases: totalPhasesCount,
+                pct: Math.round((doneCount / totalPhasesCount) * 100),
+                isComplete: isComplete
+            };
+        });
+
+        document.getElementById('rosterFilterAll').innerText = `Semua (${staffStats.length})`;
+        document.getElementById('rosterFilterIncomplete').innerText = `Dalam Proses (${countIncomplete})`;
+        document.getElementById('rosterFilterComplete').innerText = `Tuntas (${countComplete})`;
+
+        let visibleStaff = staffStats.filter(st => {
+            if (currentRosterFilter === 'complete') return st.isComplete;
+            if (currentRosterFilter === 'incomplete') return !st.isComplete;
+            return true;
+        });
+
+        if (visibleStaff.length === 0) {
+            rosterGrid.innerHTML = `<div style="font-size: 12px; color: var(--text-secondary); padding: 8px;">Tidak ada karyawan pada kategori filter ini.</div>`;
+            return;
+        }
+
+        rosterGrid.innerHTML = visibleStaff.map(st => {
+            let statusClass = st.isComplete ? 'status-complete' : (st.doneCount > 0 ? 'status-partial' : 'status-empty');
+            let badgeClass = st.isComplete ? 'complete' : (st.doneCount > 0 ? 'partial' : 'empty');
+            let fillColor = st.isComplete ? '#00e676' : (st.doneCount > 0 ? '#38bdf8' : '#ff2a5f');
+            let selectedClass = (selectedStaff && selectedStaff.toLowerCase() === st.name.toLowerCase()) ? 'selected' : '';
+            let safeName = st.name.replace(/'/g, "\\'");
+
+            return `
+                <div class="staff-roster-card ${statusClass} ${selectedClass}" onclick="selectStaffFromRoster('${safeName}')">
+                    <div class="roster-card-top">
+                        <div class="roster-staff-name" title="${st.name}">${st.name}</div>
+                        <span class="roster-badge ${badgeClass}">${st.doneCount}/${st.totalPhases}</span>
+                    </div>
+                    <div class="roster-mini-track">
+                        <div class="roster-mini-fill" style="width: ${st.pct}%; background-color: ${fillColor};"></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function applySelectedStaffFromMemory() {
+        resetAssessmentState();
+        const storeRaw = document.getElementById('storeInput').value.trim();
+        const staffName = document.getElementById('staffInput').value;
+        const selectedMonthYear = document.getElementById('globalMonthFilter').value;
+
+        if (storeRaw && staffName && selectedMonthYear) {
+            let storeHistory = getStoreHistoryFromMemory(storeRaw);
+            storeHistory.forEach(item => {
+                if (item.staffName && item.staffName.trim().toLowerCase() === staffName.toLowerCase()) {
+                    let cleanDate = item.coachingDate ? item.coachingDate.slice(0, 10) : "";
+                    let itemMonthYear = cleanDate ? cleanDate.slice(0, 7) : "";
+                    let jenisSesi = item.jenisSesi || "Coaching";
+                    if (item.phaseName && itemMonthYear === selectedMonthYear && jenisSesi === "Coaching") {
+                        completedPhases[item.phaseName] = true;
+                    }
+                }
+            });
+        }
+        renderStoreStaffRoster();
+        initDashboard();
+    }
+
+    function onMonthFilterChange() {
+        applySelectedStaffFromMemory();
+        if (document.getElementById('summaryTab').classList.contains('active')) {
+            updateSummaryView();
+        }
+    }
+
+    function checkStaffProgress() {
+        applySelectedStaffFromMemory();
+        if (document.getElementById('summaryTab').classList.contains('active')) {
+            updateSummaryView();
+        }
+    }
+
     function initDashboard() {
         const gridContainer = document.getElementById('phaseGridContainer');
+        const staffName = document.getElementById('staffInput').value;
+        const badgeEl = document.getElementById('selectedStaffPhaseBadge');
+        
+        if (badgeEl) {
+            badgeEl.innerText = staffName ? `(${staffName})` : '';
+        }
+
         gridContainer.innerHTML = '';
 
         Object.keys(phasesData).forEach(phaseName => {
             let isDone = completedPhases[phaseName];
             
-            let cardClass = isDone ? "phase-card completed" : "phase-card";
+            let cardClass = isDone 
+                ? "phase-card completed" 
+                : (staffName ? "phase-card incomplete-active" : "phase-card");
             let iconIndicator = isDone 
-                ? '<span style="color: var(--success); font-weight: bold; font-size: 12px;">✓ Selesai Bulan Ini</span>' 
-                : '<span style="color: #dc2626; font-weight: bold; font-size: 12px;">✗ Belum</span>';
+                ? '<span style="color: var(--success); font-weight: bold; font-size: 11px;">✓ Tuntas</span>' 
+                : '<span style="color: #e11d48; font-weight: bold; font-size: 11px;">• Belum Dinilai</span>';
 
             gridContainer.innerHTML += `
                 <div class="${cardClass}" onclick="openPhase('${phaseName}', false)">
@@ -1490,10 +1970,44 @@
         if (tabId === 'summaryTab') {
             updateSummaryView();
         } else if (tabId === 'allStoresTab') {
-            loadAllStoresDashboard();
+            renderAllStoresDashboard();
         } else if (tabId === 'storeProgressTab') {
-            loadStoreProgressTab();
+            renderStoreProgressTab();
         }
+    }
+
+    function switchStoreProgressSubTab(mode) {
+        if (mode === 'trainers' && !isAuditorMode) {
+            mode = 'stores';
+        }
+        currentStoreProgressSubTab = mode;
+        document.getElementById('subtabBtnStores').classList.toggle('active', mode === 'stores');
+        document.getElementById('subtabBtnTrainers').classList.toggle('active', mode === 'trainers');
+
+        document.getElementById('storeSubViewStores').style.display = (mode === 'stores') ? 'flex' : 'none';
+        document.getElementById('storeSubViewTrainers').style.display = (mode === 'trainers') ? 'block' : 'none';
+
+        document.getElementById('storeProgressStatusWrap').style.display = (mode === 'stores') ? 'block' : 'none';
+        document.getElementById('storeProgressSearchWrap').style.display = (mode === 'stores') ? 'block' : 'none';
+    }
+
+    function filterByTrainerAndShowStores(trainerName) {
+        const trainerSelect = document.getElementById('storeProgressTrainerFilter');
+        if (trainerSelect) {
+            trainerSelect.value = trainerName;
+        }
+        switchStoreProgressSubTab('stores');
+        renderStoreProgressTab();
+    }
+
+    function toggleStoreSort(field) {
+        if (storeSortField === field) {
+            storeSortAsc = !storeSortAsc;
+        } else {
+            storeSortField = field;
+            storeSortAsc = (field === 'name');
+        }
+        renderStoreProgressTab();
     }
 
     function validateMetaForCoaching() {
@@ -1502,7 +2016,7 @@
         const date = document.getElementById('coachingDate').value;
 
         if (!store || !staff || !date) {
-            alert('⚠️ Untuk mulai asesmen, mohon isi Toko, Nama Staff, dan Tanggal Pelaksanaan terlebih dahulu!');
+            alert('⚠️ Mohon lengkapi pilihan Gerai, Nama Sales Assistant, dan Tanggal Pelaksanaan terlebih dahulu.');
             return false;
         }
         return true;
@@ -1512,7 +2026,7 @@
         if (!validateMetaForCoaching()) return;
 
         if (completedPhases[phaseName] && !isAuditorMode && !preserveScores) {
-            alert(`⚠️ BATAS PENILAIAN BULAN INI\n\nFase "${phaseName}" untuk staff ini sudah diselesaikan.`);
+            alert(`⚠️ EVALUASI TELAH TERCATAT\n\nModul "${phaseName}" untuk Sales Assistant ini sudah tuntas pada periode berjalan.`);
             return;
         }
 
@@ -1537,7 +2051,7 @@
 
             let isBonus = item.detail.toLowerCase().includes('bonus') || item.criteria.toLowerCase().includes('bonus');
             let cardClass = isBonus ? 'item-card bonus-card' : 'item-card';
-            let bonusBadge = isBonus ? '<span style="background: #f59e0b; color: white; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: bold; margin-left: 6px;">⭐ BONUS POINT</span>' : '';
+            let bonusBadge = isBonus ? '<span style="background: #d97706; color: white; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: bold; margin-left: 6px;">⭐ POIN BONUS</span>' : '';
 
             let html = `
                 <div class="${cardClass}">
@@ -1557,7 +2071,7 @@
 
             html += `
                     </div>
-                    <input type="text" class="note-input" value="${notes[item.id]}" oninput="setNote(${item.id}, this.value)" placeholder="Catatan opsional">
+                    <input type="text" class="note-input" value="${notes[item.id]}" oninput="setNote(${item.id}, this.value)" placeholder="Catatan observasi (opsional)">
                 </div>
             `;
             container.innerHTML += html;
@@ -1577,7 +2091,7 @@
         const coachingDate = document.getElementById('coachingDate').value;
 
         if (!coachingDate) {
-            alert('⚠️ Mohon tentukan Tanggal Pelaksanaan terlebih dahulu!');
+            alert('⚠️ Mohon tentukan Tanggal Pelaksanaan terlebih dahulu.');
             return;
         }
 
@@ -1600,6 +2114,7 @@
 
         let jenisSesi = isAuditorMode ? document.getElementById('sessionTypeSelect').value : "Coaching";
         let auditor = isAuditorMode ? document.getElementById('auditorNameInput').value.trim() : "-";
+        let joinedNotes = Object.values(phaseNotes).join("; ");
 
         const payload = {
             store: store,
@@ -1613,7 +2128,7 @@
             auditor: auditor
         };
 
-        alert(`Mengirim data ${activePhaseKey} (Skor: ${total}) ke Google Sheets...`);
+        alert(`Menyimpan hasil ${activePhaseKey} (Skor: ${total}) ke basis data...`);
 
         fetch(WEB_APP_URL, {
             method: 'POST',
@@ -1622,20 +2137,34 @@
             body: JSON.stringify(payload)
         })
         .then(() => {
-            if (jenisSesi === "Coaching") completedPhases[activePhaseKey] = true;
-            alert(`✅ Sukses! Fase "${activePhaseKey}" tersimpan.`);
+            if (jenisSesi === "Coaching") {
+                completedPhases[activePhaseKey] = true;
+            }
+            globalHistoryData.push({
+                store: store,
+                staffName: staffName,
+                coachingDate: coachingDate,
+                phaseName: activePhaseKey,
+                totalScore: total,
+                notes: joinedNotes,
+                jenisSesi: jenisSesi,
+                auditor: auditor
+            });
+            alert(`✅ Berhasil! Hasil evaluasi "${activePhaseKey}" telah tersimpan.`);
             backToDashboard();
         })
-        .catch(error => { alert('Gagal mengirim data: ' + error); });
+        .catch(error => { alert('Gagal menyimpan data: ' + error); });
     }
 
     function backToDashboard() {
         document.getElementById('floatingSubmitWrapper').style.display = 'none';
         document.getElementById('phaseFormView').style.display = 'none';
         document.getElementById('dashboardView').style.display = 'block';
+        renderStoreStaffRoster();
         initDashboard();
     }
 
+    /* WARNA CHART TETAP DIPERTAHANKAN PERSIS SEPERTI ASLINYA */
     function initChart() {
         const ctx = document.getElementById('performanceChart').getContext('2d');
         performanceChart = new Chart(ctx, {
@@ -1667,9 +2196,9 @@
         allStoresChart = new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: ['Selesai (100%)', 'Dalam Proses', 'Belum Ada Submit'],
+                labels: ['Tuntas (100%)', 'Dalam Proses', 'Belum Terjadwal'],
                 datasets: [{
-                    label: 'Jumlah Toko',
+                    label: 'Jumlah Gerai',
                     data: [0, 0, 0],
                     backgroundColor: ['#34c759', '#0071e3', '#dc2626'],
                     borderRadius: 6
@@ -1701,7 +2230,7 @@
                         '#06b6d4', '#ec4899', '#84cc16', '#6366f1', '#14b8a6'
                     ],
                     borderWidth: 2,
-                    borderColor: 'var(--card)'
+                    borderColor: '#ffffff'
                 }]
             },
             options: {
@@ -1729,7 +2258,6 @@
         const unselectedStateEl = document.getElementById('summaryUnselectedState');
         const contentBodyEl = document.getElementById('summaryContentBody');
 
-        // LOGIKA CONDITIONAL: Jika Toko atau Staff belum dipilih, sembunyikan grafik & tabel summary
         if (!store || !staffName) {
             unselectedStateEl.style.display = 'block';
             contentBodyEl.style.display = 'none';
@@ -1748,191 +2276,163 @@
             staffLabelEl.innerText = `${staffName} (${selectedMonthYear})`;
         }
 
-        updateUniversalLoading(30, "Memuat rekapitulasi data summary toko...");
+        let historyData = getStoreHistoryFromMemory(store);
+        tableBody.innerHTML = '';
+        auditTableBody.innerHTML = '';
 
-        let url = `${WEB_APP_URL}?action=getHistory&store=${encodeURIComponent(store)}`;
+        let phaseKeys = Object.keys(phasesData);
+        let chartScores = new Array(phaseKeys.length).fill(0);
+        let totalOverallScore = 0;
+        let completedCount = 0;
 
-        fetch(url)
-        .then(res => res.json())
-        .then(historyData => {
-            updateUniversalLoading(85, "Menghitung nilai analitik...");
-            currentStaffHistoryCache = historyData;
-            tableBody.innerHTML = '';
-            auditTableBody.innerHTML = '';
+        let coachingPhaseScoresMap = {};
+        let coachingPhaseNotesMap = {};
+        let auditList = [];
 
-            let phaseKeys = Object.keys(phasesData);
-            let chartScores = new Array(phaseKeys.length).fill(0);
-            let totalOverallScore = 0;
-            let completedCount = 0;
+        historyData.forEach(item => {
+            if (item.staffName && item.staffName.toLowerCase() === staffName.toLowerCase() && item.phaseName) {
+                let cleanDate = item.coachingDate ? item.coachingDate.slice(0, 10) : "";
+                let itemMonth = cleanDate ? cleanDate.slice(0, 7) : "";
+                let jenisSesi = item.jenisSesi || "Coaching";
 
-            let coachingPhaseScoresMap = {};
-            let coachingPhaseNotesMap = {};
-            let auditList = [];
-
-            historyData.forEach(item => {
-                if (item.staffName && item.staffName.toLowerCase() === staffName.toLowerCase() && item.phaseName) {
-                    let cleanDate = item.coachingDate ? item.coachingDate.slice(0, 10) : "";
-                    let itemMonth = cleanDate ? cleanDate.slice(0, 7) : "";
-                    let jenisSesi = item.jenisSesi || "Coaching";
-
-                    if (itemMonth === selectedMonthYear) {
-                        if (jenisSesi === "Mystery Shopper") {
-                            auditList.push({
-                                date: cleanDate,
-                                phase: item.phaseName,
-                                auditor: item.auditor || "Auditor",
-                                score: Number(item.totalScore || 0),
-                                notes: item.notes || "-"
-                            });
-                        } else {
-                            coachingPhaseScoresMap[item.phaseName] = Number(item.totalScore || 0);
-                            if (item.notes) coachingPhaseNotesMap[item.phaseName] = item.notes;
-                        }
+                if (itemMonth === selectedMonthYear) {
+                    if (jenisSesi === "Mystery Shopper") {
+                        auditList.push({
+                            date: cleanDate,
+                            phase: item.phaseName,
+                            auditor: item.auditor || "Auditor",
+                            score: Number(item.totalScore || 0),
+                            notes: item.notes || "-"
+                        });
+                    } else {
+                        coachingPhaseScoresMap[item.phaseName] = Number(item.totalScore || 0);
+                        if (item.notes) coachingPhaseNotesMap[item.phaseName] = item.notes;
                     }
+                }
+            }
+        });
+
+        phaseKeys.forEach((phaseName, index) => {
+            let phaseScore = coachingPhaseScoresMap[phaseName] !== undefined ? coachingPhaseScoresMap[phaseName] : 0;
+            let isDone = coachingPhaseScoresMap[phaseName] !== undefined;
+            let notesText = coachingPhaseNotesMap[phaseName] ? coachingPhaseNotesMap[phaseName] : '-';
+
+            if (isDone) completedCount++;
+            totalOverallScore += phaseScore;
+            chartScores[index] = phaseScore;
+
+            let statusBadge = isDone ? '<span style="color:var(--success); font-weight:600;">Tuntas ✓</span>' : '<span style="color:var(--text-secondary);">Belum</span>';
+
+            tableBody.innerHTML += `
+                <tr>
+                    <td style="font-weight: 600;">${phaseName}</td>
+                    <td>${statusBadge}</td>
+                    <td style="text-align: center; font-weight: 600;">${phaseScore} Poin</td>
+                    <td style="font-size: 11px; color: var(--text-secondary);">${notesText}</td>
+                </tr>
+            `;
+        });
+
+        if (auditList.length === 0) {
+            auditTableBody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-secondary);">Belum terdapat catatan audit untuk periode ini.</td></tr>`;
+        } else {
+            auditList.forEach(audit => {
+                auditTableBody.innerHTML += `
+                    <tr>
+                        <td style="font-size: 11px; font-weight: 600;">${audit.date}</td>
+                        <td style="font-weight: 600;">${audit.phase}</td>
+                        <td><span style="background: #4f46e5; color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold;">🛡️ ${audit.auditor}</span></td>
+                        <td style="text-align: center; font-weight: 600; color: #4f46e5;">${audit.score} Poin</td>
+                        <td style="font-size: 11px; color: var(--text-secondary);">${audit.notes}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        let finalCappedScore = totalOverallScore > 108 ? 108 : totalOverallScore;
+        document.getElementById('summaryTotalScore').innerText = `${finalCappedScore} / 100`;
+        document.getElementById('summaryCompletedPhases').innerText = `${completedCount} / ${phaseKeys.length}`;
+
+        if (performanceChart) {
+            performanceChart.data.datasets[0].data = chartScores;
+            performanceChart.update();
+        }
+
+        storeProgressTableBody.innerHTML = '';
+        let storeStaffList = masterEmployees.filter(emp => emp.store && emp.store.trim().toLowerCase() === store.toLowerCase());
+
+        let sumStoreScores = 0;
+        let storeCompletedStaffCount = 0;
+        let activeStoreStaffCount = 0;
+
+        storeStaffList.forEach(emp => {
+            let empName = emp.name.trim();
+            let empHistory = historyData.filter(item => item.staffName && item.staffName.toLowerCase() === empName.toLowerCase());
+            
+            let empPhaseMap = {};
+            empHistory.forEach(item => {
+                let cleanDate = item.coachingDate ? item.coachingDate.slice(0, 10) : "";
+                let itemMonth = cleanDate ? cleanDate.slice(0, 7) : "";
+                let jenisSesi = item.jenisSesi || "Coaching";
+                if (item.phaseName && itemMonth === selectedMonthYear && jenisSesi === "Coaching") {
+                    empPhaseMap[item.phaseName] = Number(item.totalScore || 0);
                 }
             });
 
-            phaseKeys.forEach((phaseName, index) => {
-                let phaseScore = coachingPhaseScoresMap[phaseName] !== undefined ? coachingPhaseScoresMap[phaseName] : 0;
-                let isDone = coachingPhaseScoresMap[phaseName] !== undefined;
-                let notesText = coachingPhaseNotesMap[phaseName] ? coachingPhaseNotesMap[phaseName] : '-';
+            let uniqueCompletedPhases = Object.keys(empPhaseMap).length;
+            let totalScoreUnik = Object.values(empPhaseMap).reduce((sum, score) => sum + score, 0);
+            let finalCappedKumulatif = totalScoreUnik > 108 ? 108 : totalScoreUnik;
+            
+            sumStoreScores += finalCappedKumulatif;
+            if (finalCappedKumulatif > 0) activeStoreStaffCount++;
+            if (uniqueCompletedPhases >= phaseKeys.length) storeCompletedStaffCount++;
 
-                if (isDone) completedCount++;
-                totalOverallScore += phaseScore;
-                chartScores[index] = phaseScore;
+            let progressBadge = uniqueCompletedPhases >= phaseKeys.length 
+                ? '<span style="color:var(--success); font-weight:600;">Tuntas (100%)</span>' 
+                : (uniqueCompletedPhases > 0 ? '<span style="color:var(--primary); font-weight:600;">Dalam Proses</span>' : '<span style="color:var(--text-secondary);">Belum Terjadwal</span>');
 
-                let statusBadge = isDone ? '<span style="color:var(--success); font-weight:600;">Selesai ✓</span>' : '<span style="color:var(--text-secondary);">Belum</span>';
-
-                tableBody.innerHTML += `
-                    <tr>
-                        <td style="font-weight: 600;">${phaseName}</td>
-                        <td>${statusBadge}</td>
-                        <td style="text-align: center; font-weight: 600;">${phaseScore} Poin</td>
-                        <td style="font-size: 11px; color: var(--text-secondary);">${notesText}</td>
-                    </tr>
-                `;
-            });
-
-            if (auditList.length === 0) {
-                auditTableBody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-secondary);">Belum ada riwayat audit Mystery Shopper.</td></tr>`;
-            } else {
-                auditList.forEach(audit => {
-                    auditTableBody.innerHTML += `
-                        <tr>
-                            <td style="font-size: 11px; font-weight: 600;">${audit.date}</td>
-                            <td style="font-weight: 600;">${audit.phase}</td>
-                            <td><span style="background: #7c3aed; color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold;">🕵️‍♂️ ${audit.auditor}</span></td>
-                            <td style="text-align: center; font-weight: 600; color: #7c3aed;">${audit.score} Poin</td>
-                            <td style="font-size: 11px; color: var(--text-secondary);">${audit.notes}</td>
-                        </tr>
-                    `;
-                });
-            }
-
-            let finalCappedScore = totalOverallScore > 108 ? 108 : totalOverallScore;
-            document.getElementById('summaryTotalScore').innerText = `${finalCappedScore} / 100`;
-            document.getElementById('summaryCompletedPhases').innerText = `${completedCount} / ${phaseKeys.length}`;
-
-            if (performanceChart) {
-                performanceChart.data.datasets[0].data = chartScores;
-                performanceChart.update();
-            }
-
-            storeProgressTableBody.innerHTML = '';
-            let storeStaffList = masterEmployees.filter(emp => emp.store && emp.store.trim().toLowerCase() === store.toLowerCase());
-
-            let sumStoreScores = 0;
-            let storeCompletedStaffCount = 0;
-            let activeStoreStaffCount = 0;
-
-            storeStaffList.forEach(emp => {
-                let empName = emp.name.trim();
-                let empHistory = historyData.filter(item => item.staffName && item.staffName.toLowerCase() === empName.toLowerCase());
-                
-                let empPhaseMap = {};
-                empHistory.forEach(item => {
-                    let cleanDate = item.coachingDate ? item.coachingDate.slice(0, 10) : "";
-                    let itemMonth = cleanDate ? cleanDate.slice(0, 7) : "";
-                    let jenisSesi = item.jenisSesi || "Coaching";
-                    if (item.phaseName && itemMonth === selectedMonthYear && jenisSesi === "Coaching") {
-                        empPhaseMap[item.phaseName] = Number(item.totalScore || 0);
-                    }
-                });
-
-                let uniqueCompletedPhases = Object.keys(empPhaseMap).length;
-                let totalScoreUnik = Object.values(empPhaseMap).reduce((sum, score) => sum + score, 0);
-                let finalCappedKumulatif = totalScoreUnik > 108 ? 108 : totalScoreUnik;
-                
-                sumStoreScores += finalCappedKumulatif;
-                if (finalCappedKumulatif > 0) activeStoreStaffCount++;
-                if (uniqueCompletedPhases >= phaseKeys.length) storeCompletedStaffCount++;
-
-                let progressBadge = uniqueCompletedPhases >= phaseKeys.length 
-                    ? '<span style="color:var(--success); font-weight:600;">Selesai (100%)</span>' 
-                    : (uniqueCompletedPhases > 0 ? '<span style="color:var(--primary); font-weight:600;">Proses</span>' : '<span style="color:var(--text-secondary);">Belum</span>');
-
-                storeProgressTableBody.innerHTML += `
-                    <tr>
-                        <td style="font-weight: 600;">${empName}</td>
-                        <td style="text-align: center;">${uniqueCompletedPhases} / ${phaseKeys.length}</td>
-                        <td style="text-align: center; font-weight: 600;">${finalCappedKumulatif} Poin</td>
-                        <td style="text-align: center; font-size: 11px; color: var(--text-secondary);">${selectedMonthYear}</td>
-                        <td>${progressBadge}</td>
-                    </tr>
-                `;
-            });
-
-            let avgStoreScoreVal = activeStoreStaffCount > 0 ? Math.round(sumStoreScores / activeStoreStaffCount) : 0;
-            let storeCompletionPct = storeStaffList.length > 0 ? Math.round((storeCompletedStaffCount / storeStaffList.length) * 100) : 0;
-
-            document.getElementById('summaryStoreAvgScore').innerText = `${avgStoreScoreVal} Poin`;
-            document.getElementById('summaryStoreCompletion').innerText = `${storeCompletionPct}%`;
-
-            updateUniversalLoading(100, "Selesai");
-            setTimeout(() => hideUniversalLoading(), 400);
-        })
-        .catch(err => { 
-            console.log("Gagal memuat riwayat:", err); 
-            hideUniversalLoading();
+            storeProgressTableBody.innerHTML += `
+                <tr>
+                    <td style="font-weight: 600;">${empName}</td>
+                    <td style="text-align: center;">${uniqueCompletedPhases} / ${phaseKeys.length}</td>
+                    <td style="text-align: center; font-weight: 600;">${finalCappedKumulatif} Poin</td>
+                    <td style="text-align: center; font-size: 11px; color: var(--text-secondary);">${selectedMonthYear}</td>
+                    <td>${progressBadge}</td>
+                </tr>
+            `;
         });
+
+        let avgStoreScoreVal = activeStoreStaffCount > 0 ? Math.round(sumStoreScores / activeStoreStaffCount) : 0;
+        let storeCompletionPct = storeStaffList.length > 0 ? Math.round((storeCompletedStaffCount / storeStaffList.length) * 100) : 0;
+
+        document.getElementById('summaryStoreAvgScore').innerText = `${avgStoreScoreVal} Poin`;
+        document.getElementById('summaryStoreCompletion').innerText = `${storeCompletionPct}%`;
     }
 
-    function loadStoreProgressTab() {
-        if (globalHistoryData.length === 0) {
-            updateUniversalLoading(40, "Memuat data progres seluruh toko...");
-            fetch(`${WEB_APP_URL}?action=getHistory`)
-            .then(res => res.json())
-            .then(data => {
-                globalHistoryData = data;
-                updateUniversalLoading(100, "Selesai");
-                setTimeout(() => hideUniversalLoading(), 400);
-                renderStoreProgressTab();
-            })
-            .catch(err => {
-                console.log("Gagal memuat history:", err);
-                hideUniversalLoading();
-            });
-        } else {
-            renderStoreProgressTab();
-        }
-    }
-
+    // RENDER MENU PROGRES GERAI
     function renderStoreProgressTab() {
         const tableBody = document.getElementById('allStoresDetailedTableBody');
         const trainerSummaryBody = document.getElementById('trainerSummaryTableBody');
         const selectedMonthYear = document.getElementById('storeProgressMonthFilter').value || new Date().toISOString().slice(0, 7);
         const selectedTrainer = document.getElementById('storeProgressTrainerFilter').value;
+        const selectedStatus = document.getElementById('storeProgressStatusFilter').value;
+        const searchQuery = (document.getElementById('storeProgressSearchInput').value || "").trim().toLowerCase();
 
         let fetchedStores = masterEmployees.map(item => item.store ? item.store.trim() : "");
         let allStores = [...new Set([...fetchedStores, ...additionalStores])].filter(Boolean);
         let totalPhasesCount = Object.keys(phasesData).length;
 
-        let tableRowsHTML = "";
         let trainerMap = {}; 
         cachedTrainerSummaryForWA = [];
         storeStaffCacheMap = {}; 
 
-        allStores.forEach((storeName, index) => {
+        let displayedRowsData = [];
+        let displayedTotalStaff = 0;
+        let displayedCompletedStaff = 0;
+        let displayedScoreSum = 0;
+        let displayedActiveStaff = 0;
+
+        allStores.forEach((storeName) => {
             let storeStaff = masterEmployees.filter(emp => emp.store && emp.store.trim().toLowerCase() === storeName.toLowerCase());
             let totalStaffCount = storeStaff.length;
 
@@ -1951,10 +2451,6 @@
                 if (rawTrainer && String(rawTrainer).trim() !== "") {
                     trainerHO = String(rawTrainer).trim();
                 }
-            }
-
-            if (selectedTrainer && selectedTrainer !== 'all') {
-                if (trainerHO.toLowerCase() !== selectedTrainer.toLowerCase()) return;
             }
 
             let storeHistory = globalHistoryData.filter(item => {
@@ -1987,7 +2483,7 @@
                     completedStaffCount++;
                     staffCompletedList.push(empName);
                 } else {
-                    staffIncompleteList.push(`${empName} (${uniquePhases}/${totalPhasesCount} fase)`);
+                    staffIncompleteList.push(`${empName} (${uniquePhases}/${totalPhasesCount} modul)`);
                 }
             });
 
@@ -2003,14 +2499,21 @@
             trainerMap[trainerHO].sumScores += totalStoreScoreAccumulated;
             trainerMap[trainerHO].activeStaffCount += activeStoreStaffCount;
 
-            let barHtml = `
-                <div class="progress-gauge-container">
-                    <div class="progress-bar-track">
-                        <div class="progress-bar-fill" style="width: ${completionPct}%;"></div>
-                    </div>
-                    <div class="progress-gauge-text">${completionPct}% (${completedStaffCount}/${totalStaffCount})</div>
-                </div>
-            `;
+            if (selectedTrainer && selectedTrainer !== 'all') {
+                if (trainerHO.toLowerCase() !== selectedTrainer.toLowerCase()) return;
+            }
+            if (searchQuery && !storeName.toLowerCase().includes(searchQuery)) {
+                return;
+            }
+            let storeStatus = (storeHistory.length === 0) ? 'notstarted' : ((totalStaffCount > 0 && completedStaffCount === totalStaffCount) ? 'completed' : 'inprogress');
+            if (selectedStatus && selectedStatus !== 'all' && storeStatus !== selectedStatus) {
+                return;
+            }
+
+            displayedTotalStaff += totalStaffCount;
+            displayedCompletedStaff += completedStaffCount;
+            displayedScoreSum += totalStoreScoreAccumulated;
+            displayedActiveStaff += activeStoreStaffCount;
 
             let cacheKey = `${storeName}_${selectedMonthYear}`;
             storeStaffCacheMap[cacheKey] = {
@@ -2018,34 +2521,83 @@
                 incomplete: staffIncompleteList
             };
 
-            tableRowsHTML += `
+            displayedRowsData.push({
+                storeName,
+                trainerHO,
+                totalStaffCount,
+                completedStaffCount,
+                avgStoreScore,
+                completionPct
+            });
+        });
+
+        // Pengurutan kolom
+        displayedRowsData.sort((a, b) => {
+            let cmp = 0;
+            if (storeSortField === 'score') cmp = a.avgStoreScore - b.avgStoreScore;
+            else if (storeSortField === 'pct') cmp = a.completionPct - b.completionPct;
+            else cmp = a.storeName.localeCompare(b.storeName);
+            return storeSortAsc ? cmp : -cmp;
+        });
+
+        let tableRowsHTML = displayedRowsData.map((row, idx) => {
+            let fillClass = row.completionPct === 100 ? 'neon-complete' : (row.completionPct > 0 ? 'neon-progress' : 'neon-empty');
+            let badgeClass = row.completionPct === 100 ? 'complete' : (row.completionPct > 0 ? 'progress' : 'empty');
+            let visualWidth = row.completionPct === 0 ? 4 : row.completionPct;
+
+            let barHtml = `
+                <div class="progress-gauge-container">
+                    <div class="progress-bar-track">
+                        <div class="progress-bar-fill ${fillClass}" style="width: ${visualWidth}%;"></div>
+                    </div>
+                    <div class="progress-gauge-badge ${badgeClass}">${row.completionPct}% (${row.completedStaffCount}/${row.totalStaffCount})</div>
+                </div>
+            `;
+
+            let safeStore = row.storeName.replace(/'/g, "\\'");
+
+            return `
                 <tr>
-                    <td style="text-align: center; font-weight: bold;">${index + 1}</td>
-                    <td style="font-weight: 600;">${storeName}</td>
-                    <td style="text-align: center;">${totalStaffCount} Orang</td>
-                    <td style="text-align: center; font-weight: bold; color: var(--primary);">${avgStoreScore} Poin</td>
+                    <td style="text-align: center; font-weight: bold;">${idx + 1}</td>
+                    <td style="font-weight: 600;">${row.storeName}</td>
+                    <td style="font-size: 11px; color: var(--text-secondary);">${row.trainerHO}</td>
+                    <td style="text-align: center;">${row.totalStaffCount} Orang</td>
+                    <td style="text-align: center; font-weight: bold; color: var(--primary);">${row.avgStoreScore} Poin</td>
                     <td>${barHtml}</td>
                     <td style="text-align: center;">
-                        <button type="button" class="action-btn" onclick="openStoreStaffModalFromCache('${storeName}', '${selectedMonthYear}')">Lihat Staff</button>
+                        <button type="button" class="action-btn" onclick="openStoreStaffModalFromCache('${safeStore}', '${selectedMonthYear}')">Rincian Tim</button>
                     </td>
                 </tr>
             `;
-        });
+        }).join('');
 
-        tableBody.innerHTML = tableRowsHTML || `<tr><td colspan="6" style="text-align: center; color: var(--text-secondary);">Tidak ada data toko.</td></tr>`;
+        tableBody.innerHTML = tableRowsHTML || `<tr><td colspan="7" style="text-align: center; color: var(--text-secondary);">Tidak ada gerai yang sesuai dengan kriteria filter.</td></tr>`;
+
+        document.getElementById('spKpiStores').innerText = `${displayedRowsData.length} Gerai`;
+        document.getElementById('spKpiStaff').innerText = `${displayedCompletedStaff} / ${displayedTotalStaff}`;
+        let kpiAvg = displayedActiveStaff > 0 ? Math.round(displayedScoreSum / displayedActiveStaff) : 0;
+        let kpiCompliance = displayedTotalStaff > 0 ? Math.round((displayedCompletedStaff / displayedTotalStaff) * 100) : 0;
+        document.getElementById('spKpiAvgScore').innerText = `${kpiAvg} Poin`;
+        document.getElementById('spKpiCompliance').innerText = `${kpiCompliance}%`;
+
+        // Render Sub-Tab Perbandingan Trainer HO (Hanya jika Mode Admin Aktif)
+        if (!isAuditorMode) return;
 
         let trainerSummaryHTML = "";
-        let trainerKeys = Object.keys(trainerMap);
+        let trainerKeys = Object.keys(trainerMap).sort();
 
         if (trainerKeys.length === 0) {
-            trainerSummaryBody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-secondary);">Belum ada data Trainer HO.</td></tr>`;
+            trainerSummaryBody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-secondary);">Belum terdapat data Trainer HO.</td></tr>`;
         } else {
             trainerKeys.forEach(trName => {
+                if (selectedTrainer && selectedTrainer !== 'all' && trName.toLowerCase() !== selectedTrainer.toLowerCase()) return;
+
                 let data = trainerMap[trName];
                 let storeCount = data.storesSet.size;
                 let divisor = data.activeStaffCount > 0 ? data.activeStaffCount : 1;
                 let avgTrainerScore = Math.round(data.sumScores / divisor);
                 let trainerCompletionRate = data.totalStaff > 0 ? Math.round((data.completedStaff / data.totalStaff) * 100) : 0;
+                let safeTrainer = trName.replace(/'/g, "\\'");
 
                 cachedTrainerSummaryForWA.push({
                     name: trName, stores: storeCount, totalStaff: data.totalStaff,
@@ -2055,14 +2607,18 @@
 
                 trainerSummaryHTML += `
                     <tr>
-                        <td style="font-weight: bold; color: var(--primary);">👤 ${trName}</td>
-                        <td style="text-align: center; font-weight: 600;">${storeCount} Toko</td>
+                        <td>
+                            <button type="button" onclick="filterByTrainerAndShowStores('${safeTrainer}')" style="background: none; border: none; padding: 0; font-weight: bold; color: var(--primary); cursor: pointer; text-align: left; text-decoration: underline;">
+                                👤 ${trName}
+                            </button>
+                        </td>
+                        <td style="text-align: center; font-weight: 600;">${storeCount} Gerai</td>
                         <td style="text-align: center;">${data.totalStaff} Orang</td>
-                        <td style="text-align: center; color: var(--success); font-weight: bold;">${data.completedStaff} Staff</td>
+                        <td style="text-align: center; color: var(--success); font-weight: bold;">${data.completedStaff} Karyawan</td>
                         <td style="text-align: center; font-weight: bold;">${avgTrainerScore} Poin</td>
                         <td style="text-align: center; font-weight: bold; color: ${trainerCompletionRate >= 80 ? 'var(--success)' : 'var(--primary)'};">${trainerCompletionRate}% Kepatuhan</td>
                         <td style="text-align: center;">
-                            <button type="button" class="wa-btn" onclick="copyTrainerToWA('${trName}', ${storeCount}, ${data.totalStaff}, ${data.completedStaff}, ${avgTrainerScore}, ${trainerCompletionRate}, '${selectedMonthYear}')" style="padding: 4px 8px; font-size: 10px;">💬 Copy WA</button>
+                            <button type="button" class="wa-btn" onclick="copyTrainerToWA('${safeTrainer}', ${storeCount}, ${data.totalStaff}, ${data.completedStaff}, ${avgTrainerScore}, ${trainerCompletionRate}, '${selectedMonthYear}')" style="padding: 4px 8px; font-size: 10px;">💬 Salin WA</button>
                         </td>
                     </tr>
                 `;
@@ -2078,33 +2634,33 @@
     }
 
     function copyTrainerToWA(name, stores, totalStaff, completedStaff, avgScore, completionRate, month) {
-        let waText = `👑 *RINGKASAN PERFORMA TRAINER HO* 👑\n` +
+        let waText = `👑 *LAPORAN KINERJA TRAINER HO* 👑\n` +
                      `📅 Periode: ${month}\n` +
                      `👤 Nama Trainer: *${name}*\n\n` +
-                     `🏢 Jumlah Toko Binaan: ${stores} Toko\n` +
-                     `👥 Total Staff Binaan: ${totalStaff} Orang\n` +
-                     `✅ Staff Selesai 100%: ${completedStaff} Staff\n` +
+                     `🏢 Gerai Binaan: ${stores} Gerai\n` +
+                     `👥 Total Karyawan: ${totalStaff} Orang\n` +
+                     `✅ Karyawan Tuntas 100%: ${completedStaff} Orang\n` +
                      `📈 Rata-Rata Skor Binaan: ${avgScore} Poin\n` +
                      `🎯 Tingkat Kepatuhan: ${completionRate}%\n\n` +
-                     `_Digimap Assessment System_`;
+                     `_Digimap Retail Competency Portal_`;
 
         navigator.clipboard.writeText(waText).then(() => {
-            alert(`✅ Ringkasan untuk Trainer "${name}" berhasil disalin!`);
+            alert(`✅ Laporan untuk Trainer "${name}" berhasil disalin.`);
         });
     }
 
     function copyAllTrainerSummaryToWA() {
         if (cachedTrainerSummaryForWA.length === 0) return;
         let selectedMonth = document.getElementById('storeProgressMonthFilter').value || new Date().toISOString().slice(0, 7);
-        let waText = `👑 *REKAPITULASI NASIONAL PERFORMA TRAINER HO* 👑\n📅 Periode: ${selectedMonth}\n\n`;
+        let waText = `👑 *REKAPITULASI NASIONAL KINERJA TRAINER HO* 👑\n📅 Periode: ${selectedMonth}\n\n`;
 
         cachedTrainerSummaryForWA.forEach((tr, idx) => {
-            waText += `${idx + 1}. *${tr.name}* (Toko: ${tr.stores}, Staff: ${tr.totalStaff}, Selesai: ${tr.completedStaff}, Rata2 Skor: ${tr.avgScore}, Kepatuhan: ${tr.completionRate}%)\n`;
+            waText += `${idx + 1}. *${tr.name}* (Gerai: ${tr.stores}, Tim: ${tr.totalStaff}, Tuntas: ${tr.completedStaff}, Skor: ${tr.avgScore}, Kepatuhan: ${tr.completionRate}%)\n`;
         });
-        waText += `\n_Digimap Assessment System_`;
+        waText += `\n_Digimap Retail Competency Portal_`;
 
         navigator.clipboard.writeText(waText).then(() => {
-            alert("✅ Seluruh Ringkasan Trainer HO berhasil disalin ke Clipboard!");
+            alert("✅ Seluruh rekapitulasi Trainer HO berhasil disalin ke Clipboard.");
         });
     }
 
@@ -2112,12 +2668,12 @@
         let completedArr = JSON.parse(completedJsonStr);
         let incompleteArr = JSON.parse(incompleteJsonStr);
 
-        document.getElementById('modalStoreTitle').innerText = `Rincian Staff Toko: ${storeName}`;
-        let contentHtml = `<h4 style="color: var(--success); margin: 0 0 8px 0; font-size: 13px;">✅ Selesai (100%):</h4>`;
-        contentHtml += completedArr.length === 0 ? `<p style="font-size: 12px; color: var(--text-secondary);">Belum ada.</p>` : `<ul style="font-size: 12px;">` + completedArr.map(n=>`<li><b>${n}</b></li>`).join('') + `</ul>`;
+        document.getElementById('modalStoreTitle').innerText = `Rincian Penyelesaian Tim: ${storeName}`;
+        let contentHtml = `<h4 style="color: var(--success); margin: 0 0 8px 0; font-size: 13px;">✅ Tuntas (100%):</h4>`;
+        contentHtml += completedArr.length === 0 ? `<p style="font-size: 12px; color: var(--text-secondary);">Belum ada karyawan yang tuntas 100%.</p>` : `<ul style="font-size: 12px;">` + completedArr.map(n=>`<li><b>${n}</b></li>`).join('') + `</ul>`;
         
-        contentHtml += `<h4 style="color: #dc2626; margin: 15px 0 8px 0; font-size: 13px;">⏳ Belum / Proses:</h4>`;
-        contentHtml += incompleteArr.length === 0 ? `<p style="font-size: 12px; color: var(--text-secondary);">Semua selesai!</p>` : `<ul style="font-size: 12px;">` + incompleteArr.map(n=>`<li>${n}</li>`).join('') + `</ul>`;
+        contentHtml += `<h4 style="color: #e11d48; margin: 15px 0 8px 0; font-size: 13px;">⏳ Dalam Proses / Belum Dievaluasi:</h4>`;
+        contentHtml += incompleteArr.length === 0 ? `<p style="font-size: 12px; color: var(--text-secondary);">Seluruh tim telah tuntas.</p>` : `<ul style="font-size: 12px;">` + incompleteArr.map(n=>`<li>${n}</li>`).join('') + `</ul>`;
 
         document.getElementById('modalStoreContent').innerHTML = contentHtml;
         document.getElementById('storeStaffModal').style.display = 'flex';
@@ -2127,55 +2683,49 @@
         document.getElementById('storeStaffModal').style.display = 'none';
     }
 
-    function exportTableToExcel(tableBodyId, filename = 'Data_Export.csv') {
-        let tableEl = document.getElementById(tableBodyId);
-        if (!tableEl) return;
+    function exportTableToExcel(tableBodyId, filename = 'Laporan_Digimap.xlsx') {
+        let tableBodyEl = document.getElementById(tableBodyId);
+        if (!tableBodyEl) return;
 
-        let csvRows = [];
-        let parentTable = tableEl.closest('table');
-        if (parentTable && parentTable.tHead) {
-            let headerCols = Array.from(parentTable.tHead.rows[0].cells).map(th => `"${th.innerText.replace(/"/g, '""')}"`);
-            csvRows.push(headerCols.join(","));
+        let parentTable = tableBodyEl.closest('table');
+        if (!parentTable) return;
+
+        let xlsxFilename = filename.replace(/\.csv$/i, '.xlsx');
+        if (!xlsxFilename.toLowerCase().endsWith('.xlsx')) {
+            xlsxFilename += '.xlsx';
         }
 
-        let rows = tableEl.querySelectorAll('tr');
-        rows.forEach(row => {
-            let cols = Array.from(row.querySelectorAll('td')).map(td => `"${td.innerText.replace(/"/g, '""')}"`);
-            if (cols.length > 0) csvRows.push(cols.join(","));
-        });
+        if (typeof XLSX === 'undefined') {
+            alert("⚠️ Modul Excel sedang disiapkan, silakan ulangi sesaat lagi.");
+            return;
+        }
 
-        let blob = new Blob([csvRows.join("\n")], { type: 'text/csv;charset=utf-8;' });
-        let url = URL.createObjectURL(blob);
-        let link = document.createElement("a");
-        link.setAttribute("href", url);
-        link.setAttribute("download", filename);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-    }
+        let wb = XLSX.utils.table_to_book(parentTable, { sheet: "Laporan", raw: false });
+        let ws = wb.Sheets["Laporan"];
 
-    function loadAllStoresDashboard() {
-        const leaderboardTableBody = document.getElementById('nationalLeaderboardTableBody');
-        leaderboardTableBody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--primary);">⏳ Memuat data nasional...</td></tr>`;
+        let range = XLSX.utils.decode_range(ws['!ref'] || 'A1:A1');
+        let colWidths = [];
+        for (let C = range.s.c; C <= range.e.c; ++C) {
+            let maxLen = 12;
+            for (let R = range.s.r; R <= range.e.r; ++R) {
+                let cellAddr = XLSX.utils.encode_cell({ r: R, c: C });
+                let cell = ws[cellAddr];
+                if (cell && cell.v != null) {
+                    let len = String(cell.v).length;
+                    if (len > maxLen) maxLen = Math.min(len, 45);
+                }
+            }
+            colWidths.push({ wch: maxLen + 3 });
+        }
+        ws['!cols'] = colWidths;
 
-        updateUniversalLoading(40, "Memuat data rekapitulasi nasional...");
-        fetch(`${WEB_APP_URL}?action=getHistory`)
-        .then(res => res.json())
-        .then(data => {
-            globalHistoryData = data;
-            updateUniversalLoading(100, "Selesai");
-            setTimeout(() => hideUniversalLoading(), 400);
-            renderAllStoresDashboard();
-        })
-        .catch(err => { 
-            console.log("Gagal:", err); 
-            hideUniversalLoading();
-        });
+        XLSX.writeFile(wb, xlsxFilename);
     }
 
     function renderAllStoresDashboard() {
         const leaderboardTableBody = document.getElementById('nationalLeaderboardTableBody');
         const searchVal = document.getElementById('allStoresNameFilter').value;
+        const selectedStatus = document.getElementById('allStoresStatusFilter').value;
         const selectedMonthYear = document.getElementById('allStoresMonthFilter').value || new Date().toISOString().slice(0, 7);
 
         let fetchedStores = masterEmployees.map(item => item.store ? item.store.trim() : "");
@@ -2216,16 +2766,26 @@
 
             let avgStoreScore = activeStaffInStore > 0 ? Math.round(totalAccumulatedPerStaff / activeStaffInStore) : 0;
 
+            let statusTag = 'notstarted';
+            if (storeHistory.length === 0) {
+                unstartedStoresCount++;
+                statusTag = 'notstarted';
+            } else if (totalStaffCount > 0 && completedStaffCount === totalStaffCount) {
+                completedStoresCount++;
+                statusTag = 'completed';
+            } else {
+                inProgressStoresCount++;
+                statusTag = 'inprogress';
+            }
+
             if (storeHistory.length > 0) {
                 activeStoresCount++;
-                storeScoreArray.push({ store: storeName, score: avgStoreScore, staffDone: completedStaffCount, totalStaff: totalStaffCount });
-            } else {
+                if (selectedStatus === 'all' || selectedStatus === statusTag) {
+                    storeScoreArray.push({ store: storeName, score: avgStoreScore, staffDone: completedStaffCount, totalStaff: totalStaffCount });
+                }
+            } else if (selectedStatus === 'all' || selectedStatus === 'notstarted') {
                 storeScoreArray.push({ store: storeName, score: 0, staffDone: 0, totalStaff: totalStaffCount });
             }
-            
-            if (storeHistory.length === 0) unstartedStoresCount++;
-            else if (totalStaffCount > 0 && completedStaffCount === totalStaffCount) { completedStoresCount++; }
-            else { inProgressStoresCount++; }
         });
 
         let phaseMaxMap = {};
@@ -2271,19 +2831,19 @@
         storeScoreArray.slice(0, 10).forEach((item, idx) => {
             top10TableHTML += `
                 <tr>
-                    <td style="text-align: center; font-weight: bold;">Rank ${idx + 1}</td>
+                    <td style="text-align: center; font-weight: bold;">Peringkat ${idx + 1}</td>
                     <td style="font-weight: 600;">${item.store}</td>
-                    <td style="text-align: center;">${item.staffDone} / ${item.totalStaff} Selesai</td>
+                    <td style="text-align: center;">${item.staffDone} / ${item.totalStaff} Tuntas</td>
                     <td style="text-align: center; font-weight: bold; color: var(--primary);">${item.score} Poin</td>
                 </tr>
             `;
         });
-        leaderboardTableBody.innerHTML = top10TableHTML || `<tr><td colspan="4" style="text-align: center;">Belum ada data skor.</td></tr>`;
+        leaderboardTableBody.innerHTML = top10TableHTML || `<tr><td colspan="4" style="text-align: center;">Belum terdapat data skor pada periode ini.</td></tr>`;
 
         document.getElementById('statTotalStores').innerText = allStores.length;
         document.getElementById('statCompletedStores').innerText = completedStoresCount;
         document.getElementById('statUnstartedStores').innerText = unstartedStoresCount;
-        document.getElementById('statActiveStores').innerText = `${activeStoresCount} Toko`;
+        document.getElementById('statActiveStores').innerText = `${activeStoresCount} Gerai`;
 
         if (allStoresChart) {
             allStoresChart.data.datasets[0].data = [completedStoresCount, inProgressStoresCount, unstartedStoresCount];
@@ -2351,25 +2911,25 @@
 
         // SLIDE 1: COVER
         let slideCover = pptx.addSlide();
-        slideCover.background = { color: "0071e3" };
-        slideCover.addText("LAPORAN EKSEKUTIF KESELURUHAN NASIONAL", { x: 0.5, y: 1.5, w: 9.0, h: 0.8, fontSize: 24, bold: true, color: "FFFFFF" });
-        slideCover.addText("Digimap Assessment & Performance Dashboard", { x: 0.5, y: 2.3, w: 9.0, h: 0.5, fontSize: 15, color: "E2E8F0" });
-        slideCover.addText(`Periode Laporan: ${selectedMonthYear}   |   Total Toko: ${allStores.length}`, { x: 0.5, y: 4.2, w: 9.0, h: 0.5, fontSize: 12, color: "F8FAFC", italic: true });
+        slideCover.background = { color: "1E3A8A" };
+        slideCover.addText("LAPORAN EKSEKUTIF KOMPETENSI & KINERJA NASIONAL", { x: 0.5, y: 1.5, w: 9.0, h: 0.8, fontSize: 22, bold: true, color: "FFFFFF" });
+        slideCover.addText("Digimap Retail Competency & Coaching Portal", { x: 0.5, y: 2.3, w: 9.0, h: 0.5, fontSize: 15, color: "BAE6FD" });
+        slideCover.addText(`Periode Laporan: ${selectedMonthYear}   |   Cakupan: ${allStores.length} Gerai Nasional`, { x: 0.5, y: 4.2, w: 9.0, h: 0.5, fontSize: 12, color: "E0F2FE", italic: true });
 
-        // SLIDE 2: DATA SUMMARY NASIONAL
+        // SLIDE 2: IKHTISAR NASIONAL
         let slideSummary = pptx.addSlide();
-        slideSummary.addText("1. 📊 Ringkasan Data Summary Nasional", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "0071e3" });
+        slideSummary.addText("1. Ikhtisar Performa & Kepatuhan Nasional", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "1E3A8A" });
         
         let summaryTableRows = [
             [
-                { text: "Metrik Kinerja Nasional", options: { bold: true, fill: { color: "0071e3" }, color: "FFFFFF" } },
-                { text: "Nilai / Total", options: { bold: true, fill: { color: "0071e3" }, color: "FFFFFF", align: "center" } }
+                { text: "Indikator Kinerja Nasional", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF" } },
+                { text: "Capaian", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } }
             ],
-            [ { text: "Total Toko Terdaftar", options: { fontSize: 12 } }, { text: `${allStores.length} Toko`, options: { fontSize: 12, align: "center", bold: true } } ],
-            [ { text: "Toko Selesai 100%", options: { fontSize: 12 } }, { text: `${completedStoresCount} Toko`, options: { fontSize: 12, align: "center", bold: true, color: "34C759" } } ],
-            [ { text: "Toko Dalam Proses", options: { fontSize: 12 } }, { text: `${inProgressStoresCount} Toko`, options: { fontSize: 12, align: "center", bold: true, color: "0071e3" } } ],
-            [ { text: "Toko Belum Submit", options: { fontSize: 12 } }, { text: `${unstartedStoresCount} Toko`, options: { fontSize: 12, align: "center", bold: true, color: "DC2626" } } ],
-            [ { text: "Toko Aktif Submit", options: { fontSize: 12 } }, { text: `${activeStoresCount} Toko`, options: { fontSize: 12, align: "center", bold: true, color: "F59E0B" } } ]
+            [ { text: "Total Gerai Terdaftar", options: { fontSize: 12 } }, { text: `${allStores.length} Gerai`, options: { fontSize: 12, align: "center", bold: true } } ],
+            [ { text: "Gerai Tuntas (100%)", options: { fontSize: 12 } }, { text: `${completedStoresCount} Gerai`, options: { fontSize: 12, align: "center", bold: true, color: "059669" } } ],
+            [ { text: "Gerai Dalam Proses", options: { fontSize: 12 } }, { text: `${inProgressStoresCount} Gerai`, options: { fontSize: 12, align: "center", bold: true, color: "2563EB" } } ],
+            [ { text: "Gerai Belum Terjadwal", options: { fontSize: 12 } }, { text: `${unstartedStoresCount} Gerai`, options: { fontSize: 12, align: "center", bold: true, color: "E11D48" } } ],
+            [ { text: "Gerai Aktif Evaluasi", options: { fontSize: 12 } }, { text: `${activeStoresCount} Gerai`, options: { fontSize: 12, align: "center", bold: true, color: "0284C7" } } ]
         ];
 
         slideSummary.addTable(summaryTableRows, {
@@ -2378,37 +2938,37 @@
             border: { pt: 0.5, color: "CBD5E1" }
         });
 
-        // SLIDE 3: LEADERBOARD TOP 10
+        // SLIDE 3: PERINGKAT TOP 10
         let slideLeaderboard = pptx.addSlide();
-        slideLeaderboard.addText("2. 🏆 Leaderboard Top 10 Toko Nasional", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "0071e3" });
+        slideLeaderboard.addText("2. Peringkat 10 Gerai Terbaik (Nasional)", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "1E3A8A" });
 
         let top10TableRows = [
             [
-                { text: "Peringkat", options: { bold: true, fill: { color: "0071e3" }, color: "FFFFFF", align: "center" } },
-                { text: "Nama Toko / Store", options: { bold: true, fill: { color: "0071e3" }, color: "FFFFFF" } },
-                { text: "Staff Selesai / Total", options: { bold: true, fill: { color: "0071e3" }, color: "FFFFFF", align: "center" } },
-                { text: "Rata-Rata Skor", options: { bold: true, fill: { color: "0071e3" }, color: "FFFFFF", align: "center" } }
+                { text: "Peringkat", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
+                { text: "Nama Gerai", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF" } },
+                { text: "Karyawan Tuntas / Total", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
+                { text: "Rata-Rata Skor", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } }
             ]
         ];
 
         storeScoreArray.slice(0, 10).forEach((item, idx) => {
             top10TableRows.push([
-                { text: `Rank ${idx + 1}`, options: { fontSize: 9, align: "center", bold: true } },
+                { text: `#${idx + 1}`, options: { fontSize: 9, align: "center", bold: true } },
                 { text: item.store, options: { fontSize: 9, bold: true } },
                 { text: `${item.staffDone} / ${item.totalStaff}`, options: { fontSize: 9, align: "center" } },
-                { text: `${item.score} Poin`, options: { fontSize: 9, align: "center", bold: true, color: "0071e3" } }
+                { text: `${item.score} Poin`, options: { fontSize: 9, align: "center", bold: true, color: "1E3A8A" } }
             ]);
         });
 
         slideLeaderboard.addTable(top10TableRows, {
             x: 0.5, y: 1.1, w: 9.0,
-            colW: [1.5, 3.5, 2.2, 1.8],
+            colW: [1.3, 3.7, 2.2, 1.8],
             border: { pt: 0.5, color: "CBD5E1" }
         });
 
-        // SLIDE 4: RATA-RATA SKOR NASIONAL PER FASE
+        // SLIDE 4: INDEKS RATA-RATA NASIONAL PER MODUL
         let slidePhase = pptx.addSlide();
-        slidePhase.addText("3. 📈 Capaian Rata-Rata Nasional per Fase", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "0071e3" });
+        slidePhase.addText("3. Indeks Rata-Rata Nasional per Modul Kompetensi", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "1E3A8A" });
 
         let phaseMaxMap = {};
         Object.keys(phasesData).forEach(pName => {
@@ -2429,10 +2989,10 @@
 
         let phaseTableRows = [
             [
-                { text: "Fase Asesmen", options: { bold: true, fill: { color: "0071e3" }, color: "FFFFFF" } },
-                { text: "Bobot Maks", options: { bold: true, fill: { color: "0071e3" }, color: "FFFFFF", align: "center" } },
-                { text: "Rata-Rata Nasional", options: { bold: true, fill: { color: "0071e3" }, color: "FFFFFF", align: "center" } },
-                { text: "Capaian (%)", options: { bold: true, fill: { color: "0071e3" }, color: "FFFFFF", align: "center" } }
+                { text: "Modul Kompetensi", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF" } },
+                { text: "Bobot Maks", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
+                { text: "Rata-Rata Nasional", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
+                { text: "Capaian (%)", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } }
             ]
         ];
 
@@ -2447,7 +3007,7 @@
                 { text: pName, options: { fontSize: 8.5 } },
                 { text: `${maxP} Poin`, options: { fontSize: 8.5, align: "center" } },
                 { text: `${avg} Poin`, options: { fontSize: 8.5, align: "center", bold: true } },
-                { text: `${pct}%`, options: { fontSize: 8.5, align: "center", bold: true, color: pct >= 80 ? "34C759" : "0071e3" } }
+                { text: `${pct}%`, options: { fontSize: 8.5, align: "center", bold: true, color: pct >= 80 ? "059669" : "1E3A8A" } }
             ]);
         });
 
@@ -2459,113 +3019,113 @@
 
         // SLIDE 5: CHART VISUALISASI NASIONAL
         let slideChart = pptx.addSlide();
-        slideChart.addText("4. 📊 Grafik Visualisasi Status Pengerjaan Toko", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "0071e3" });
+        slideChart.addText("4. Distribusi Status Penyelesaian Gerai Nasional", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "1E3A8A" });
         
         let chartCanvas = document.getElementById('allStoresChart');
         if (chartCanvas) {
             let chartImgData = chartCanvas.toDataURL('image/png');
             slideChart.addImage({ data: chartImgData, x: 1.5, y: 1.1, w: 7.0, h: 3.6 });
-        } else {
-            slideChart.addText("Grafik tidak tersedia.", { x: 1.0, y: 2.0, fontSize: 14 });
         }
 
-        // DATA TRAINER HO UNTUK SLIDE 6
-        let trainerMap = {};
-        allStores.forEach(storeName => {
-            let storeStaff = masterEmployees.filter(emp => emp.store && emp.store.trim().toLowerCase() === storeName.toLowerCase());
-            let trainerHO = "Unassigned";
-            if (storeStaff.length > 0) {
-                let empObj = storeStaff[0];
-                let rawTrainer = empObj['Trainer HO'] || empObj['trainerHO'] || empObj['Trainer_HO'];
-                if (!rawTrainer) {
-                    for (let key in empObj) {
-                        if (key.replace(/[\s_]/g, "").toLowerCase() === "trainerho") {
-                            rawTrainer = empObj[key];
-                            break;
+        // SLIDE TRAINER HO (HANYA DISERTAKAN JIKA MODE ADMIN AKTIF)
+        if (isAuditorMode) {
+            let trainerMap = {};
+            allStores.forEach(storeName => {
+                let storeStaff = masterEmployees.filter(emp => emp.store && emp.store.trim().toLowerCase() === storeName.toLowerCase());
+                let trainerHO = "Unassigned";
+                if (storeStaff.length > 0) {
+                    let empObj = storeStaff[0];
+                    let rawTrainer = empObj['Trainer HO'] || empObj['trainerHO'] || empObj['Trainer_HO'];
+                    if (!rawTrainer) {
+                        for (let key in empObj) {
+                            if (key.replace(/[\s_]/g, "").toLowerCase() === "trainerho") {
+                                rawTrainer = empObj[key];
+                                break;
+                            }
                         }
                     }
+                    if (rawTrainer && String(rawTrainer).trim() !== "") trainerHO = String(rawTrainer).trim();
                 }
-                if (rawTrainer && String(rawTrainer).trim() !== "") trainerHO = String(rawTrainer).trim();
-            }
+                
+                let storeHistory = globalHistoryData.filter(item => {
+                    let cleanDate = item.coachingDate ? item.coachingDate.slice(0, 10) : "";
+                    let itemMonth = cleanDate ? cleanDate.slice(0, 7) : "";
+                    let jenisSesi = item.jenisSesi || "Coaching";
+                    return item.store && item.store.trim().toLowerCase() === storeName.toLowerCase() && itemMonth === selectedMonthYear && jenisSesi === "Coaching";
+                });
+
+                let completedStaffCount = 0, totalStoreScore = 0, activeStaffInStore = 0;
+
+                storeStaff.forEach(emp => {
+                    let empHist = storeHistory.filter(item => item.staffName && item.staffName.toLowerCase() === emp.name.trim().toLowerCase());
+                    let empPhases = {};
+                    empHist.forEach(h => { if (h.phaseName) empPhases[h.phaseName] = Number(h.totalScore || 0); });
+                    let uniquePhases = Object.keys(empPhases).length;
+                    let empScore = Object.values(empPhases).reduce((a, b) => a + b, 0);
+                    let capped = Math.min(empScore, 108);
+                    totalStoreScore += capped;
+                    if (capped > 0) activeStaffInStore++;
+                    if (uniquePhases >= totalPhasesCount) completedStaffCount++;
+                });
+
+                if (!trainerMap[trainerHO]) {
+                    trainerMap[trainerHO] = { stores: 0, totalStaff: 0, completedStaff: 0, sumScores: 0, activeStaffInStore: 0 };
+                }
+                trainerMap[trainerHO].stores++;
+                trainerMap[trainerHO].totalStaff += storeStaff.length;
+                trainerMap[trainerHO].completedStaff += completedStaffCount;
+                trainerMap[trainerHO].sumScores += totalStoreScore;
+                trainerMap[trainerHO].activeStaffInStore += activeStaffInStore;
+            });
+
+            let slideTrainer = pptx.addSlide();
+            slideTrainer.addText("5. Rekapitulasi & Perbandingan Kinerja Trainer HO", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "1E3A8A" });
             
-            let storeHistory = globalHistoryData.filter(item => {
-                let cleanDate = item.coachingDate ? item.coachingDate.slice(0, 10) : "";
-                let itemMonth = cleanDate ? cleanDate.slice(0, 7) : "";
-                let jenisSesi = item.jenisSesi || "Coaching";
-                return item.store && item.store.trim().toLowerCase() === storeName.toLowerCase() && itemMonth === selectedMonthYear && jenisSesi === "Coaching";
+            let trainerTableRows = [
+                [
+                    { text: "Nama Trainer HO", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF" } },
+                    { text: "Gerai", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
+                    { text: "Total Tim", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
+                    { text: "Tuntas", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
+                    { text: "Rata-Rata Skor", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
+                    { text: "Kepatuhan", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } }
+                ]
+            ];
+
+            Object.keys(trainerMap).forEach(trName => {
+                let d = trainerMap[trName];
+                let divisor = d.activeStaffInStore > 0 ? d.activeStaffInStore : 1;
+                let avgSc = Math.round(d.sumScores / divisor);
+                let compRate = d.totalStaff > 0 ? Math.round((d.completedStaff / d.totalStaff) * 100) : 0;
+                trainerTableRows.push([
+                    { text: trName, options: { fontSize: 9, bold: true } },
+                    { text: `${d.stores}`, options: { fontSize: 9, align: "center" } },
+                    { text: `${d.totalStaff}`, options: { fontSize: 9, align: "center" } },
+                    { text: `${d.completedStaff}`, options: { fontSize: 9, align: "center", bold: true, color: "059669" } },
+                    { text: `${avgSc} Poin`, options: { fontSize: 9, align: "center", bold: true } },
+                    { text: `${compRate}%`, options: { fontSize: 9, align: "center", bold: true, color: "1E3A8A" } }
+                ]);
             });
 
-            let completedStaffCount = 0, totalStoreScore = 0, activeStaffInStore = 0;
-
-            storeStaff.forEach(emp => {
-                let empHist = storeHistory.filter(item => item.staffName && item.staffName.toLowerCase() === emp.name.trim().toLowerCase());
-                let empPhases = {};
-                empHist.forEach(h => { if (h.phaseName) empPhases[h.phaseName] = Number(h.totalScore || 0); });
-                let uniquePhases = Object.keys(empPhases).length;
-                let empScore = Object.values(empPhases).reduce((a, b) => a + b, 0);
-                let capped = Math.min(empScore, 108);
-                totalStoreScore += capped;
-                if (capped > 0) activeStaffInStore++;
-                if (uniquePhases >= totalPhasesCount) completedStaffCount++;
+            slideTrainer.addTable(trainerTableRows, {
+                x: 0.5, y: 1.1, w: 9.0,
+                colW: [2.5, 1.1, 1.2, 1.3, 1.4, 1.5],
+                border: { pt: 0.5, color: "CBD5E1" }
             });
+        }
 
-            if (!trainerMap[trainerHO]) {
-                trainerMap[trainerHO] = { stores: 0, totalStaff: 0, completedStaff: 0, sumScores: 0, activeStaffInStore: 0 };
-            }
-            trainerMap[trainerHO].stores++;
-            trainerMap[trainerHO].totalStaff += storeStaff.length;
-            trainerMap[trainerHO].completedStaff += completedStaffCount;
-            trainerMap[trainerHO].sumScores += totalStoreScore;
-            trainerMap[trainerHO].activeStaffInStore += activeStaffInStore;
-        });
-
-        // SLIDE 6: RINGKASAN TRAINER HO
-        let slideTrainer = pptx.addSlide();
-        slideTrainer.addText("5. 👑 Ringkasan Performa Masing-Masing Trainer HO", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "0071e3" });
-        
-        let trainerTableRows = [
-            [
-                { text: "Nama Trainer HO", options: { bold: true, fill: { color: "0071e3" }, color: "FFFFFF" } },
-                { text: "Jml Toko", options: { bold: true, fill: { color: "0071e3" }, color: "FFFFFF", align: "center" } },
-                { text: "Total Staff", options: { bold: true, fill: { color: "0071e3" }, color: "FFFFFF", align: "center" } },
-                { text: "Staff Selesai", options: { bold: true, fill: { color: "0071e3" }, color: "FFFFFF", align: "center" } },
-                { text: "Rata-Rata Skor", options: { bold: true, fill: { color: "0071e3" }, color: "FFFFFF", align: "center" } },
-                { text: "Kepatuhan", options: { bold: true, fill: { color: "0071e3" }, color: "FFFFFF", align: "center" } }
-            ]
-        ];
-
-        Object.keys(trainerMap).forEach(trName => {
-            let d = trainerMap[trName];
-            let divisor = d.activeStaffInStore > 0 ? d.activeStaffInStore : 1;
-            let avgSc = Math.round(d.sumScores / divisor);
-            let compRate = d.totalStaff > 0 ? Math.round((d.completedStaff / d.totalStaff) * 100) : 0;
-            trainerTableRows.push([
-                { text: trName, options: { fontSize: 9, bold: true } },
-                { text: `${d.stores}`, options: { fontSize: 9, align: "center" } },
-                { text: `${d.totalStaff}`, options: { fontSize: 9, align: "center" } },
-                { text: `${d.completedStaff}`, options: { fontSize: 9, align: "center", bold: true, color: "34C759" } },
-                { text: `${avgSc} Poin`, options: { fontSize: 9, align: "center", bold: true } },
-                { text: `${compRate}%`, options: { fontSize: 9, align: "center", bold: true, color: "0071e3" } }
-            ]);
-        });
-
-        slideTrainer.addTable(trainerTableRows, {
-            x: 0.5, y: 1.1, w: 9.0,
-            colW: [2.5, 1.1, 1.2, 1.3, 1.4, 1.5],
-            border: { pt: 0.5, color: "CBD5E1" }
-        });
-
-        // SLIDE 7: REKAPITULASI PROGRESS SELURUH TOKO
+        // SLIDE TERAKHIR: REKAPITULASI SELURUH GERAI
         let slideStores = pptx.addSlide();
-        slideStores.addText("6. 🏢 Rekapitulasi Progress Seluruh Toko Nasional", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "0071e3" });
+        let storeSlideNum = isAuditorMode ? "6" : "5";
+        slideStores.addText(`${storeSlideNum}. Rekapitulasi Progres Seluruh Gerai Nasional`, { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "1E3A8A" });
 
         let storeTableRows = [
             [
-                { text: "Nama Toko / Store", options: { bold: true, fill: { color: "0071e3" }, color: "FFFFFF" } },
-                { text: "Total Staff", options: { bold: true, fill: { color: "0071e3" }, color: "FFFFFF", align: "center" } },
-                { text: "Staff Selesai", options: { bold: true, fill: { color: "0071e3" }, color: "FFFFFF", align: "center" } },
-                { text: "Rata-Rata Skor", options: { bold: true, fill: { color: "0071e3" }, color: "FFFFFF", align: "center" } },
-                { text: "Capaian (%)", options: { bold: true, fill: { color: "0071e3" }, color: "FFFFFF", align: "center" } }
+                { text: "Nama Gerai", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF" } },
+                { text: "Jumlah Tim", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
+                { text: "Tuntas", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
+                { text: "Rata-Rata Skor", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
+                { text: "Kepatuhan (%)", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } }
             ]
         ];
 
@@ -2600,7 +3160,7 @@
                 { text: `${storeStaff.length}`, options: { fontSize: 8.5, align: "center" } },
                 { text: `${completedStaffCount}/${storeStaff.length}`, options: { fontSize: 8.5, align: "center" } },
                 { text: `${avgSc} Poin`, options: { fontSize: 8.5, align: "center", bold: true } },
-                { text: `${pct}%`, options: { fontSize: 8.5, align: "center", bold: true, color: pct >= 80 ? "34C759" : "0071e3" } }
+                { text: `${pct}%`, options: { fontSize: 8.5, align: "center", bold: true, color: pct >= 80 ? "059669" : "1E3A8A" } }
             ]);
         });
 
@@ -2611,10 +3171,10 @@
             autoPage: true
         });
 
-        pptx.writeFile({ fileName: `Laporan_Eksekutif_Nasional_${selectedMonthYear}.pptx` }).then(() => {
-            alert("✅ File presentasi PowerPoint (.pptx) dengan 6 urutan slide baru berhasil di-generate!");
+        pptx.writeFile({ fileName: `Laporan_Eksekutif_Digimap_${selectedMonthYear}.pptx` }).then(() => {
+            alert("✅ Laporan presentasi PowerPoint (.pptx) berhasil diunduh.");
         }).catch(err => {
-            alert("Gagal mengunduh PPT: " + err);
+            alert("Gagal mengunduh presentasi: " + err);
         });
     }
 </script>
