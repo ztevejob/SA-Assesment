@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Digimap Retail Competency & Coaching Portal</title>
+    <title>Sales Associate Assessment — Pemantauan Progres Coaching & Kesiapan SA</title>
     <!-- Memuat Chart.js untuk grafik visualisasi summary -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Memuat Plugin Chart.js Datalabels -->
@@ -265,6 +265,44 @@
             transition: width 0.3s ease;
         }
 
+        .methodology-note {
+            font-size: 11px;
+            color: var(--text-secondary);
+            background: var(--gray-bg);
+            border-left: 3px solid var(--primary);
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        /* KPI CAPAIAN BADGE (OPSI C) */
+        .kpi-achievement-pill {
+            display: inline-block;
+            margin-top: 5px;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(37, 99, 235, 0.12);
+            color: var(--primary);
+            border: 1px solid rgba(37, 99, 235, 0.25);
+        }
+        .table-pct-pill {
+            display: inline-block;
+            margin-left: 6px;
+            padding: 1px 6px;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: 700;
+            background: rgba(37, 99, 235, 0.12);
+            color: var(--primary);
+        }
+        .data-table tfoot td {
+            background: var(--gray-bg);
+            font-weight: 700;
+            border-top: 2px solid var(--primary);
+        }
+
         /* STAFF ROSTER SECTION DI TAB ASESMEN */
         .staff-roster-box {
             background: var(--card);
@@ -380,7 +418,7 @@
             transition: width 0.3s ease;
         }
 
-        /* SUB-TAB SWITCH UNTUK MENU PROGRES GERAI */
+        /* SUB-TAB SWITCH UNTUK MENU PROGRES STORE */
         .subtab-bar {
             display: flex;
             gap: 8px;
@@ -500,7 +538,7 @@
             box-shadow: 0 2px 10px rgba(30, 58, 138, 0.04);
         }
         .summary-card h3 { margin-top: 0; font-size: 14px; color: var(--primary); margin-bottom: 12px; }
-        .chart-wrapper { position: relative; height: 260px; width: 100%; }
+        .chart-wrapper { position: relative; height: 270px; width: 100%; }
         .table-responsive { overflow-x: auto; }
         .data-table { width: 100%; border-collapse: collapse; font-size: 12px; background: var(--card); color: var(--text); }
         .data-table th, .data-table td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; }
@@ -631,7 +669,7 @@
         }
         .wa-btn:hover { background-color: #15803d; }
 
-        /* Modal Popup untuk Lihat Staff */
+        /* Modal Popup untuk Lihat SA */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -729,8 +767,8 @@
 <!-- TOP NAVIGATION BAR (Desktop Full-Width) -->
 <nav class="top-navbar">
     <div class="nav-brand" style="cursor: pointer;" onclick="promptAuditorLogin()" title="Klik untuk Akses Mode Admin / Auditor">
-        <h2>Digimap Retail Competency & Coaching Portal</h2>
-        <p>National Sales Assessment & Performance Analytics</p>
+        <h2>Sales Associate Assessment</h2>
+        <p>Pemantauan Progres Coaching & Kesiapan SA</p>
     </div>
 
     <div class="top-nav-tabs nav-tabs">
@@ -744,11 +782,11 @@
         </button>
         <button type="button" class="tab-btn" onclick="switchTab('allStoresTab', this)">
             <span class="icon">📈</span>
-            <span>Performa Nasional</span>
+            <span>Ringkasan Nasional</span>
         </button>
         <button type="button" class="tab-btn" onclick="switchTab('storeProgressTab', this)">
             <span class="icon">🏢</span>
-            <span>Progres Gerai</span>
+            <span>Progres Store</span>
         </button>
         <button type="button" class="tab-btn" onclick="switchTab('exportPptTab', this)" style="background: linear-gradient(135deg, #0f172a, #1e3a8a); color: white; border-color: transparent;">
             <span class="icon">📑</span>
@@ -770,7 +808,7 @@
 
 <!-- MOBILE HEADER BAR -->
 <div class="mobile-header">
-    <h2 onclick="promptAuditorLogin()">Digimap Competency Portal</h2>
+    <h2 onclick="promptAuditorLogin()">Sales Associate Assessment</h2>
     <div style="display: flex; gap: 6px; align-items: center;">
         <span id="weatherWidgetTextMobile" style="font-size: 10px; color: var(--text-secondary);">Surabaya...</span>
         <button type="button" class="theme-toggle-btn" onclick="preloadAllInitialData(true)">🔄</button>
@@ -784,7 +822,7 @@
     <!-- Universal Strategic Loading Bar -->
     <div id="universalLoadingBar" class="loading-bar-wrapper">
         <div class="loading-gauge-header">
-            <span id="loadingBarText">Menyinkronkan direktori karyawan dan basis data penilaian nasional...</span>
+            <span id="loadingBarText">Menyinkronkan direktori SA dan basis data coaching...</span>
             <span id="loadingBarPct">0%</span>
         </div>
         <div class="loading-gauge-track">
@@ -792,17 +830,17 @@
         </div>
     </div>
 
-    <!-- Meta Input Bar UTAMA (Konsisten 3 Filter: Gerai, Sales Assistant, Periode) -->
+    <!-- Meta Input Bar UTAMA (Konsisten 3 Filter: Store, Sales Assistant, Periode) -->
     <div class="meta-box" id="globalMetaBox">
         <div class="form-group">
-            <label>Pilih Gerai / Store</label>
-            <input type="text" id="storeInput" list="storeListOptions" placeholder="Ketik atau pilih gerai..." oninput="onStoreChange()" onchange="validateStoreInput()" onblur="validateStoreInput()">
+            <label>Pilih Store</label>
+            <input type="text" id="storeInput" list="storeListOptions" placeholder="Ketik atau pilih store..." oninput="onStoreChange()" onchange="validateStoreInput()" onblur="validateStoreInput()">
             <datalist id="storeListOptions"></datalist>
         </div>
         <div class="form-group">
-            <label>Nama Sales Assistant</label>
+            <label>Nama Sales Assistant (SA)</label>
             <select id="staffInput" onchange="checkStaffProgress()">
-                <option value="">Pilih gerai terlebih dahulu...</option>
+                <option value="">Pilih store terlebih dahulu...</option>
             </select>
         </div>
         <div class="form-group">
@@ -816,20 +854,20 @@
     <div id="auditorControlPanel" style="display: none; background: rgba(37, 99, 235, 0.08); border: 1.5px dashed #2563eb; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
             <div>
-                <h4 style="margin: 0; color: var(--primary); font-size: 14px;">🛡️ Panel Kontrol Mode Admin & Audit Kualitas</h4>
-                <p style="margin: 4px 0 0 0; font-size: 11px; color: var(--text-secondary);">Akses penuh aktif: Perbandingan kinerja Trainer HO terbuka dan pembatasan input bulanan dinonaktifkan.</p>
+                <h4 style="margin: 0; color: var(--primary); font-size: 14px;">🛡️ Panel Kontrol Mode Admin & Observasi Kualitas</h4>
+                <p style="margin: 4px 0 0 0; font-size: 11px; color: var(--text-secondary);">Rekap wilayah Trainer HO aktif dan pembatasan input ulang bulanan dinonaktifkan.</p>
             </div>
             <div style="display: flex; gap: 10px; align-items: center;">
                 <div>
                     <label style="font-size: 10px; font-weight: 600; display: block;">Kategori Evaluasi:</label>
                     <select id="sessionTypeSelect" style="padding: 6px; border: 1px solid #2563eb; border-radius: 6px; font-size: 12px; background: var(--card); color: var(--text);">
                         <option value="Coaching">Coaching Reguler</option>
-                        <option value="Mystery Shopper">Mystery Shopper / Audit Lapangan</option>
+                        <option value="Mystery Shopper">Mystery Shopper / Observasi Lapangan</option>
                     </select>
                 </div>
                 <div>
-                    <label style="font-size: 10px; font-weight: 600; display: block;">Nama Evaluator / Auditor:</label>
-                    <input type="text" id="auditorNameInput" value="Nama Auditor" placeholder="Nama Evaluator..." style="padding: 6px; border: 1px solid #2563eb; border-radius: 6px; font-size: 12px; background: var(--card); color: var(--text);">
+                    <label style="font-size: 10px; font-weight: 600; display: block;">Nama Evaluator / Observer:</label>
+                    <input type="text" id="auditorNameInput" value="Nama Evaluator" placeholder="Nama Evaluator..." style="padding: 6px; border: 1px solid #2563eb; border-radius: 6px; font-size: 12px; background: var(--card); color: var(--text);">
                 </div>
             </div>
         </div>
@@ -847,11 +885,11 @@
         </button>
         <button type="button" class="tab-btn" onclick="switchTab('allStoresTab', this)">
             <span class="icon">📈</span>
-            <span>Nasional</span>
+            <span>Ringkasan</span>
         </button>
         <button type="button" class="tab-btn" onclick="switchTab('storeProgressTab', this)">
             <span class="icon">🏢</span>
-            <span>Gerai</span>
+            <span>Store</span>
         </button>
         <button type="button" class="tab-btn" onclick="switchTab('exportPptTab', this)">
             <span class="icon">📑</span>
@@ -871,12 +909,12 @@
         </div>
 
         <div id="dashboardView">
-            <!-- PANEL PROGRES TIM GERAI -->
+            <!-- PANEL PROGRES TIM STORE -->
             <div id="storeStaffRosterSection" class="staff-roster-box" style="display: none;">
                 <div class="roster-header">
                     <div>
-                        <h3 style="margin: 0; font-size: 14px; color: var(--primary);">👥 Matriks Penyelesaian Tim Gerai <span id="rosterStoreBadge" style="font-weight: 700;"></span></h3>
-                        <p style="margin: 2px 0 0 0; font-size: 11px; color: var(--text-secondary);">Pilih nama Sales Assistant di bawah untuk meninjau modul yang telah tuntas maupun yang belum dievaluasi.</p>
+                        <h3 style="margin: 0; font-size: 14px; color: var(--primary);">👥 Matriks Progres Tim Store <span id="rosterStoreBadge" style="font-weight: 700;"></span></h3>
+                        <p style="margin: 2px 0 0 0; font-size: 11px; color: var(--text-secondary);">Pilih nama SA di bawah untuk meninjau fase yang telah tuntas maupun yang masih dalam proses.</p>
                     </div>
                     <div class="roster-filter-pills">
                         <button type="button" class="roster-filter-btn active" id="rosterFilterAll" onclick="setRosterFilter('all')">Semua</button>
@@ -888,13 +926,13 @@
             </div>
 
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
-                <h3 style="margin: 0; font-size: 14px;">Pilih Modul Kompetensi untuk Evaluasi: <span id="selectedStaffPhaseBadge" style="color: var(--primary);"></span></h3>
+                <h3 style="margin: 0; font-size: 14px;">Pilih Fase Kompetensi untuk Evaluasi: <span id="selectedStaffPhaseBadge" style="color: var(--primary);"></span></h3>
             </div>
             <div class="phase-grid" id="phaseGridContainer"></div>
         </div>
 
         <div id="phaseFormView" class="assessment-view">
-            <button type="button" class="back-btn" onclick="backToDashboard()">← Kembali ke Daftar Modul</button>
+            <button type="button" class="back-btn" onclick="backToDashboard()">← Kembali ke Daftar Fase</button>
             <h2 id="activePhaseTitle" style="color: var(--primary); margin-top: 0; font-size: 18px;"></h2>
             <div id="phaseQuestionsContainer"></div>
             
@@ -911,79 +949,84 @@
         
         <div id="summaryUnselectedState" style="text-align: center; padding: 40px 20px; background: var(--card); border: 1.5px dashed var(--border); border-radius: 12px; margin-bottom: 20px;">
             <div style="font-size: 32px; margin-bottom: 10px;">📋</div>
-            <h3 style="color: var(--primary); margin: 0 0 6px 0; font-size: 15px;">Pilih Gerai dan Sales Assistant Terlebih Dahulu</h3>
-            <p style="font-size: 12px; color: var(--text-secondary); margin: 0;">Profil skor kompetensi, grafik per modul, serta riwayat coaching akan ditampilkan secara otomatis.</p>
+            <h3 style="color: var(--primary); margin: 0 0 6px 0; font-size: 15px;">Pilih Store dan Sales Assistant (SA) Terlebih Dahulu</h3>
+            <p style="font-size: 12px; color: var(--text-secondary); margin: 0;">Profil capaian per fase, grafik perkembangan, serta riwayat coaching akan ditampilkan secara otomatis.</p>
         </div>
 
         <div id="summaryContentBody" class="summary-container" style="display: none;">
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
-                <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
-                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">SKOR KOMPETENSI INDIVIDU</div>
-                    <div id="summaryTotalScore" style="font-size: 18px; font-weight: 700; color: var(--primary); margin-top: 4px;">0 / 100</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px;">
+                <div style="background: var(--card); border: 1.5px solid var(--primary); padding: 12px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">RATA-RATA CAPAIAN / FASE</div>
+                    <div id="summaryAvgPerPhase" style="font-size: 18px; font-weight: 800; color: var(--primary); margin-top: 4px;">0.0 Poin</div>
+                    <div><span id="summaryAvgPctBadge" class="kpi-achievement-pill">0% Capaian</span></div>
                 </div>
                 <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
-                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">MODUL TUNTAS</div>
+                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">TOTAL SKOR KUMULATIF</div>
+                    <div id="summaryTotalScore" style="font-size: 18px; font-weight: 700; color: #0284c7; margin-top: 4px;">0 / 108</div>
+                </div>
+                <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">FASE TUNTAS</div>
                     <div id="summaryCompletedPhases" style="font-size: 18px; font-weight: 700; color: var(--success); margin-top: 4px;">0 / 10</div>
                 </div>
                 <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
-                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">RATA-RATA SKOR GERAI</div>
-                    <div id="summaryStoreAvgScore" style="font-size: 18px; font-weight: 700; color: #0284c7; margin-top: 4px;">0 Poin</div>
-                </div>
-                <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
-                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">KEPATUHAN TIM GERAI</div>
+                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">PROGRES TUNTAS STORE</div>
                     <div id="summaryStoreCompletion" style="font-size: 18px; font-weight: 700; color: #4f46e5; margin-top: 4px;">0%</div>
                 </div>
             </div>
 
             <div class="summary-card">
-                <h3>📈 Visualisasi Skor Per Modul Kompetensi</h3>
+                <h3>📈 Visualisasi Capaian Per Fase Kompetensi</h3>
                 <div class="chart-wrapper">
                     <canvas id="performanceChart"></canvas>
+                </div>
+                <div class="methodology-note">
+                    <strong>Catatan Perhitungan:</strong> Rata-rata capaian per fase dihitung dari total skor fase yang sudah dinilai pada periode berjalan dibagi jumlah fase aktif SA tersebut, dengan persentase capaian dibandingkan terhadap bobot maksimal masing-masing fase.
                 </div>
             </div>
 
             <div class="summary-card">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 12px;">
-                    <h3 style="margin: 0; font-size: 14px;">📋 Rekapitulasi Evaluasi Bulanan: <span id="activeStaffLabel" style="color: var(--primary); font-weight: 700;">(Belum dipilih)</span></h3>
+                    <h3 style="margin: 0; font-size: 14px;">📋 Rekapitulasi Coaching Bulanan: <span id="activeStaffLabel" style="color: var(--primary); font-weight: 700;">(Belum dipilih)</span></h3>
                     <div style="display: flex; gap: 8px;">
-                        <button type="button" class="excel-btn" onclick="exportTableToExcel('summaryTableBody', 'Rekap_Kompetensi_Individu.xlsx')">📥 Unduh Excel</button>
+                        <button type="button" class="excel-btn" onclick="exportTableToExcel('summaryTableBody', 'Rekap_Coaching_Individu.xlsx')">📥 Unduh Excel</button>
                     </div>
                 </div>
                 <div class="table-responsive">
                     <table class="data-table" id="tableSummaryCoaching">
                         <thead>
                             <tr>
-                                <th>Modul Kompetensi</th>
+                                <th>Fase Kompetensi</th>
                                 <th>Status</th>
-                                <th>Perolehan Poin</th>
-                                <th>Catatan Evaluator</th>
+                                <th style="text-align: center;">Perolehan Poin & Capaian</th>
+                                <th>Catatan Coach</th>
                             </tr>
                         </thead>
                         <tbody id="summaryTableBody">
-                            <tr><td colspan="4" style="text-align: center; color: var(--text-secondary);">Pilih Gerai & Sales Assistant untuk memuat rincian.</td></tr>
+                            <tr><td colspan="4" style="text-align: center; color: var(--text-secondary);">Pilih Store & SA untuk memuat rincian.</td></tr>
                         </tbody>
+                        <tfoot id="summaryTableFoot"></tfoot>
                     </table>
                 </div>
             </div>
 
             <div class="summary-card" style="border: 1.5px dashed #4f46e5;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                    <h3 style="margin: 0; font-size: 14px; color: #4f46e5;">🛡️ Riwayat Audit Lapangan & Mystery Shopper</h3>
-                    <button type="button" class="excel-btn" onclick="exportTableToExcel('auditTableBody', 'Riwayat_Audit_Kualitas.xlsx')">📥 Unduh Excel</button>
+                    <h3 style="margin: 0; font-size: 14px; color: #4f46e5;">🛡️ Riwayat Observasi Lapangan & Mystery Shopper</h3>
+                    <button type="button" class="excel-btn" onclick="exportTableToExcel('auditTableBody', 'Riwayat_Observasi_Kualitas.xlsx')">📥 Unduh Excel</button>
                 </div>
                 <div class="table-responsive">
                     <table class="data-table" id="tableAuditHistory">
                         <thead>
                             <tr>
-                                <th>Tanggal Audit</th>
-                                <th>Modul Dievaluasi</th>
+                                <th>Tanggal</th>
+                                <th>Fase Dievaluasi</th>
                                 <th>Evaluator</th>
                                 <th>Poin</th>
-                                <th>Catatan Temuan</th>
+                                <th>Catatan Observasi</th>
                             </tr>
                         </thead>
                         <tbody id="auditTableBody">
-                            <tr><td colspan="5" style="text-align: center; color: var(--text-secondary);">Belum terdapat catatan audit untuk periode ini.</td></tr>
+                            <tr><td colspan="5" style="text-align: center; color: var(--text-secondary);">Belum terdapat catatan observasi untuk periode ini.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -991,22 +1034,22 @@
 
             <div class="summary-card">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 12px;">
-                    <h3 style="margin: 0; font-size: 14px;">👥 Ikhtisar Pencapaian Seluruh Tim di Gerai Ini</h3>
-                    <button type="button" class="excel-btn" onclick="exportTableToExcel('storeProgressTableBody', 'Ikhtisar_Tim_Gerai.xlsx')">📥 Unduh Excel</button>
+                    <h3 style="margin: 0; font-size: 14px;">👥 Progres Seluruh SA di Store Ini</h3>
+                    <button type="button" class="excel-btn" onclick="exportTableToExcel('storeProgressTableBody', 'Progres_SA_Store.xlsx')">📥 Unduh Excel</button>
                 </div>
                 <div class="table-responsive">
                     <table class="data-table" id="tableStoreStaffProgress">
                         <thead>
                             <tr>
-                                <th>Nama Sales Assistant</th>
-                                <th>Modul Tuntas</th>
-                                <th>Total Skor</th>
-                                <th>Periode</th>
+                                <th>Nama SA</th>
+                                <th style="text-align: center;">Fase Tuntas</th>
+                                <th style="text-align: center;">Rata-Rata / Fase</th>
+                                <th style="text-align: center;">Skor Kumulatif</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
                         <tbody id="storeProgressTableBody">
-                            <tr><td colspan="5" style="text-align: center; color: var(--text-secondary);">Pilih Gerai untuk melihat pencapaian tim.</td></tr>
+                            <tr><td colspan="5" style="text-align: center; color: var(--text-secondary);">Pilih Store untuk melihat progres tim SA.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -1014,7 +1057,7 @@
         </div>
     </div>
 
-    <!-- TAB 3: PERFORMA NASIONAL -->
+    <!-- TAB 3: RINGKASAN NASIONAL -->
     <div id="allStoresTab" class="tab-content">
         <div class="summary-container">
             <div style="background: var(--card); border: 1px solid var(--border); padding: 15px; border-radius: 10px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between;">
@@ -1025,26 +1068,26 @@
                         </select>
                     </div>
                     <div style="min-width: 190px;">
-                        <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">🏢 Filter Gerai:</label>
+                        <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">🏢 Filter Store:</label>
                         <select id="allStoresNameFilter" onchange="renderAllStoresDashboard()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--gray-bg); color: var(--text);">
-                            <option value="all">Seluruh Gerai Nasional</option>
+                            <option value="all">Seluruh Store Nasional</option>
                         </select>
                     </div>
                     <div>
-                        <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">Status Penyelesaian:</label>
+                        <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">Status Progres:</label>
                         <select id="allStoresStatusFilter" onchange="renderAllStoresDashboard()" style="padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--gray-bg); color: var(--text);">
                             <option value="all">Semua Status</option>
                             <option value="completed">Tuntas (100%)</option>
                             <option value="inprogress">Dalam Proses</option>
-                            <option value="notstarted">Belum Terjadwal</option>
+                            <option value="notstarted">Menunggu Sesi</option>
                         </select>
                     </div>
                 </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px;">
                 <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
-                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">TOTAL GERAI TERDAFTAR</div>
+                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">TOTAL STORE TERDAFTAR</div>
                     <div id="statTotalStores" style="font-size: 18px; font-weight: 700; color: var(--primary); margin-top: 4px;">0</div>
                 </div>
                 <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
@@ -1052,47 +1095,55 @@
                     <div id="statCompletedStores" style="font-size: 18px; font-weight: 700; color: var(--success); margin-top: 4px;">0</div>
                 </div>
                 <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
-                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">BELUM TERJADWAL</div>
+                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">MENUNGGU SESI</div>
                     <div id="statUnstartedStores" style="font-size: 18px; font-weight: 700; color: #e11d48; margin-top: 4px;">0</div>
                 </div>
                 <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
-                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">GERAI AKTIF EVALUASI</div>
-                    <div id="statActiveStores" style="font-size: 18px; font-weight: 700; color: #0284c7; margin-top: 4px;">0 Gerai</div>
+                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">STORE AKTIF COACHING</div>
+                    <div id="statActiveStores" style="font-size: 18px; font-weight: 700; color: #0284c7; margin-top: 4px;">0 Store</div>
+                </div>
+                <div style="background: var(--card); border: 1.5px solid var(--primary); padding: 12px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">RATA-RATA CAPAIAN / FASE</div>
+                    <div id="statNationalAvgOverall" style="font-size: 18px; font-weight: 800; color: var(--primary); margin-top: 4px;">0.0 Poin</div>
+                    <div><span id="statNationalPctBadge" class="kpi-achievement-pill">0% Capaian</span></div>
                 </div>
             </div>
 
-            <!-- LEADERBOARD TOP 10 GERAI NASIONAL -->
+            <!-- LEADERBOARD TOP 10 STORE NASIONAL -->
             <div class="summary-card" style="margin: 0;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <h3 style="color: var(--primary); margin: 0;">🏆 Peringkat 10 Gerai Terbaik (Nasional)</h3>
-                    <button type="button" class="excel-btn" onclick="exportTableToExcel('nationalLeaderboardTableBody', 'Peringkat_Top10_Gerai.xlsx')">📥 Unduh Excel</button>
+                    <h3 style="color: var(--primary); margin: 0;">🏆 10 Store dengan Rata-Rata Capaian per Fase Tertinggi</h3>
+                    <button type="button" class="excel-btn" onclick="exportTableToExcel('nationalLeaderboardTableBody', 'Top10_Store_Nasional.xlsx')">📥 Unduh Excel</button>
                 </div>
                 <div class="table-responsive">
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th>Peringkat</th>
-                                <th>Nama Gerai</th>
-                                <th>Karyawan Tuntas / Total</th>
-                                <th>Rata-Rata Skor</th>
+                                <th style="text-align: center;">Peringkat</th>
+                                <th>Nama Store</th>
+                                <th style="text-align: center;">SA Tuntas / Total</th>
+                                <th style="text-align: center;">Rata-Rata / Fase (SA Aktif)</th>
                             </tr>
                         </thead>
                         <tbody id="nationalLeaderboardTableBody">
-                            <tr><td colspan="4" style="text-align: center; color: var(--text-secondary);">Memuat peringkat nasional...</td></tr>
+                            <tr><td colspan="4" style="text-align: center; color: var(--text-secondary);">Memuat ringkasan nasional...</td></tr>
                         </tbody>
                     </table>
+                </div>
+                <div class="methodology-note">
+                    <strong>Catatan:</strong> Rata-rata capaian per fase dihitung dari SA yang sudah memiliki catatan coaching pada periode terpilih untuk menghindari distorsi fase yang belum berjalan.
                 </div>
             </div>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
                 <div class="summary-card" style="margin: 0;">
-                    <h3>📊 Distribusi Status Penyelesaian Gerai</h3>
+                    <h3>📊 Distribusi Progres Store</h3>
                     <div class="chart-wrapper">
                         <canvas id="allStoresChart"></canvas>
                     </div>
                 </div>
                 <div class="summary-card" style="margin: 0;">
-                    <h3>📈 Rata-Rata Capaian Nasional per Modul</h3>
+                    <h3>📈 Rata-Rata Capaian Nasional per Fase</h3>
                     <div class="chart-wrapper">
                         <canvas id="phaseDoughnutChart"></canvas>
                     </div>
@@ -1101,29 +1152,30 @@
 
             <div class="summary-card">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                    <h3 style="margin: 0;">📈 Indeks Rata-Rata Nasional per Modul Kompetensi</h3>
-                    <button type="button" class="excel-btn" onclick="exportTableToExcel('phaseAverageTableBody', 'Indeks_Nasional_Per_Modul.xlsx')">📥 Unduh Excel</button>
+                    <h3 style="margin: 0;">📈 Indeks Rata-Rata Nasional per Fase Kompetensi</h3>
+                    <button type="button" class="excel-btn" onclick="exportTableToExcel('phaseAverageTableBody', 'Indeks_Nasional_Per_Fase.xlsx')">📥 Unduh Excel</button>
                 </div>
                 <div class="table-responsive">
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th>Modul Kompetensi</th>
-                                <th>Bobot Maksimal</th>
-                                <th>Rata-Rata Nasional</th>
-                                <th>Persentase Capaian</th>
+                                <th>Fase Kompetensi</th>
+                                <th style="text-align: center;">Bobot Maksimal</th>
+                                <th style="text-align: center;">Rata-Rata Nasional</th>
+                                <th style="text-align: center;">Persentase Capaian</th>
                             </tr>
                         </thead>
                         <tbody id="phaseAverageTableBody">
-                            <tr><td colspan="4" style="text-align: center; color: var(--text-secondary);">Memuat indeks rata-rata modul...</td></tr>
+                            <tr><td colspan="4" style="text-align: center; color: var(--text-secondary);">Memuat indeks rata-rata fase...</td></tr>
                         </tbody>
+                        <tfoot id="phaseAverageTableFoot"></tfoot>
                     </table>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- TAB 4: PROGRES GERAI (PERBANDINGAN TRAINER HO HANYA MUNCUL DI MODE ADMIN) -->
+    <!-- TAB 4: PROGRES STORE (REKAP TRAINER HO HANYA MUNCUL DI MODE ADMIN) -->
     <div id="storeProgressTab" class="tab-content">
         <div class="summary-container">
             
@@ -1131,11 +1183,11 @@
             <div class="subtab-bar" id="storeProgressSubtabBar" style="display: none;">
                 <button type="button" class="subtab-btn active" id="subtabBtnStores" onclick="switchStoreProgressSubTab('stores')">
                     <span>🏢</span>
-                    <span>Progres & Kepatuhan Gerai</span>
+                    <span>Progres & Capaian Store</span>
                 </button>
                 <button type="button" class="subtab-btn" id="subtabBtnTrainers" onclick="switchStoreProgressSubTab('trainers')">
                     <span>👑</span>
-                    <span>Perbandingan Kinerja Trainer HO (Admin)</span>
+                    <span>Rekap Progres Coaching Wilayah (Admin)</span>
                 </button>
             </div>
 
@@ -1146,103 +1198,107 @@
                     <select id="storeProgressMonthFilter" onchange="renderStoreProgressTab()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--gray-bg); color: var(--text);">
                     </select>
                 </div>
-                <div style="min-width: 190px;">
-                    <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">👤 Trainer Pembina (HO):</label>
+                <div style="min-width: 230px;">
+                    <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">👤 Wilayah Pembinaan (Trainer HO & Partner):</label>
                     <select id="storeProgressTrainerFilter" onchange="renderStoreProgressTab()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--gray-bg); color: var(--text);">
-                        <option value="all">Seluruh Trainer HO</option>
+                        <option value="all">Seluruh Wilayah Pembinaan</option>
                     </select>
                 </div>
                 <div id="storeProgressStatusWrap" style="min-width: 165px;">
-                    <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">🎯 Status Gerai:</label>
+                    <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">🎯 Status Store:</label>
                     <select id="storeProgressStatusFilter" onchange="renderStoreProgressTab()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--gray-bg); color: var(--text);">
                         <option value="all">Semua Status</option>
                         <option value="completed">Tuntas (100%)</option>
                         <option value="inprogress">Dalam Proses</option>
-                        <option value="notstarted">Belum Terjadwal</option>
+                        <option value="notstarted">Menunggu Sesi</option>
                     </select>
                 </div>
                 <div id="storeProgressSearchWrap" style="flex: 1; min-width: 180px;">
-                    <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">🔍 Pencarian Gerai:</label>
-                    <input type="text" id="storeProgressSearchInput" oninput="renderStoreProgressTab()" placeholder="Cari kode atau nama gerai..." style="width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--gray-bg); color: var(--text); box-sizing: border-box;">
+                    <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px;">🔍 Pencarian Store:</label>
+                    <input type="text" id="storeProgressSearchInput" oninput="renderStoreProgressTab()" placeholder="Cari kode atau nama store..." style="width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--gray-bg); color: var(--text); box-sizing: border-box;">
                 </div>
             </div>
 
-            <!-- SUB-VIEW A: PROGRES PER GERAI -->
+            <!-- SUB-VIEW A: PROGRES PER STORE -->
             <div id="storeSubViewStores" style="display: flex; flex-direction: column; gap: 15px;">
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px;">
                     <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
-                        <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">GERAI DITAMPILKAN</div>
-                        <div id="spKpiStores" style="font-size: 18px; font-weight: 700; color: var(--primary); margin-top: 4px;">0 Gerai</div>
+                        <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">STORE DITAMPILKAN</div>
+                        <div id="spKpiStores" style="font-size: 18px; font-weight: 700; color: var(--primary); margin-top: 4px;">0 Store</div>
                     </div>
                     <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
-                        <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">KARYAWAN TUNTAS / TOTAL</div>
+                        <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">SA TUNTAS / TOTAL</div>
                         <div id="spKpiStaff" style="font-size: 18px; font-weight: 700; color: var(--success); margin-top: 4px;">0 / 0</div>
                     </div>
-                    <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
-                        <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">RATA-RATA SKOR</div>
-                        <div id="spKpiAvgScore" style="font-size: 18px; font-weight: 700; color: #0284c7; margin-top: 4px;">0 Poin</div>
+                    <div style="background: var(--card); border: 1.5px solid var(--primary); padding: 12px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">RATA-RATA CAPAIAN / FASE</div>
+                        <div id="spKpiAvgScore" style="font-size: 18px; font-weight: 800; color: var(--primary); margin-top: 4px;">0.0 Poin</div>
+                        <div><span id="spKpiAvgPctBadge" class="kpi-achievement-pill">0% Capaian</span></div>
                     </div>
                     <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center;">
-                        <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">TINGKAT KEPATUHAN</div>
+                        <div style="font-size: 10px; color: var(--text-secondary); font-weight: 700;">PROGRES TUNTAS</div>
                         <div id="spKpiCompliance" style="font-size: 18px; font-weight: 700; color: var(--primary); margin-top: 4px;">0%</div>
                     </div>
                 </div>
 
-                <!-- TABEL PROGRES GERAI -->
+                <!-- TABEL PROGRES STORE -->
                 <div class="summary-card" style="margin: 0;">
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
-                        <h3 style="margin: 0; color: var(--primary);">🏢 Daftar Progres & Skor Kompetensi Gerai</h3>
-                        <button type="button" class="excel-btn" onclick="exportTableToExcel('allStoresDetailedTableBody', 'Progres_Kepatuhan_Gerai.xlsx')">📥 Unduh Excel</button>
+                        <h3 style="margin: 0; color: var(--primary);">🏢 Daftar Progres & Capaian Store</h3>
+                        <button type="button" class="excel-btn" onclick="exportTableToExcel('allStoresDetailedTableBody', 'Progres_Store_SA.xlsx')">📥 Unduh Excel</button>
                     </div>
                     <div class="table-responsive">
                         <table class="data-table">
                             <thead>
                                 <tr>
                                     <th style="width: 45px; text-align: center;">No</th>
-                                    <th class="sortable-th" onclick="toggleStoreSort('name')">Nama Gerai ⇅</th>
-                                    <th style="width: 145px;">Trainer Pembina</th>
-                                    <th style="width: 90px; text-align: center;">Jumlah Tim</th>
-                                    <th class="sortable-th" style="width: 115px; text-align: center;" onclick="toggleStoreSort('score')">Rata-Rata Skor ⇅</th>
-                                    <th class="sortable-th" style="min-width: 240px;" onclick="toggleStoreSort('pct')">Indikator Progres ⇅</th>
+                                    <th class="sortable-th" onclick="toggleStoreSort('name')">Nama Store ⇅</th>
+                                    <th style="width: 90px; text-align: center;">Jumlah SA</th>
+                                    <th class="sortable-th" style="width: 165px; text-align: center;" onclick="toggleStoreSort('score')">Rata-Rata / Fase ⇅</th>
+                                    <th class="sortable-th" style="min-width: 240px;" onclick="toggleStoreSort('pct')">Progres Tuntas ⇅</th>
                                     <th style="width: 105px; text-align: center;">Rincian</th>
                                 </tr>
                             </thead>
                             <tbody id="allStoresDetailedTableBody">
-                                <tr><td colspan="7" style="text-align: center; color: var(--primary);">Memuat matriks progres gerai...</td></tr>
+                                <tr><td colspan="6" style="text-align: center; color: var(--primary);">Memuat matriks progres store...</td></tr>
                             </tbody>
+                            <tfoot id="allStoresDetailedTableFoot"></tfoot>
                         </table>
+                    </div>
+                    <div class="methodology-note">
+                        <strong>Catatan:</strong> Rata-rata capaian per fase dihitung dari SA aktif pada periode berjalan dan dibaca berdampingan dengan persentase capaian bobot fase serta progres ketuntasan SA.
                     </div>
                 </div>
             </div>
 
-            <!-- SUB-VIEW B: PERBANDINGAN TRAINER HO (KHUSUS MODE ADMIN) -->
+            <!-- SUB-VIEW B: REKAP PROGRES COACHING WILAYAH (KHUSUS MODE ADMIN) -->
             <div id="storeSubViewTrainers" style="display: none;">
                 <div class="summary-card" style="margin: 0; border: 1.5px solid var(--primary);">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 10px;">
-                        <h3 style="color: var(--primary); margin: 0;">👑 Rekapitulasi & Perbandingan Kinerja Trainer HO</h3>
+                        <h3 style="color: var(--primary); margin: 0;">👑 Rekap Progres Coaching & Assessment Wilayah</h3>
                         <div style="display: flex; gap: 8px;">
                             <button type="button" class="wa-btn" onclick="copyAllTrainerSummaryToWA()">💬 Salin Ringkasan WA</button>
-                            <button type="button" class="excel-btn" onclick="exportTableToExcel('trainerSummaryTableBody', 'Perbandingan_Kinerja_Trainer_HO.xlsx')">📥 Unduh Excel</button>
+                            <button type="button" class="excel-btn" onclick="exportTableToExcel('trainerSummaryTableBody', 'Rekap_Progres_Wilayah.xlsx')">📥 Unduh Excel</button>
                         </div>
                     </div>
                     <p style="font-size: 11px; color: var(--text-secondary); margin-top: 0; margin-bottom: 15px;">
-                        Pilih nama Trainer HO pada tabel di bawah untuk langsung meninjau daftar gerai binaannya.
+                        Pilih nama pembina wilayah pada tabel di bawah untuk meninjau daftar store binaannya. Rata-rata capaian dihitung per fase dari SA yang sudah mengikuti sesi pada periode berjalan.
                     </p>
                     <div class="table-responsive">
                         <table class="data-table">
                             <thead>
                                 <tr>
-                                    <th>Nama Trainer HO</th>
-                                    <th style="text-align: center;">Gerai Binaan</th>
-                                    <th style="text-align: center;">Total Karyawan</th>
-                                    <th style="text-align: center;">Tuntas 100%</th>
-                                    <th style="text-align: center;">Rata-Rata Skor</th>
-                                    <th style="text-align: center;">Tingkat Kepatuhan</th>
+                                    <th>Tim Pembina Wilayah</th>
+                                    <th style="text-align: center;">Store Binaan</th>
+                                    <th style="text-align: center;">Total SA</th>
+                                    <th style="text-align: center;">SA Tuntas (100%)</th>
+                                    <th style="text-align: center;">Rata-Rata / Fase</th>
+                                    <th style="text-align: center;">Progres Tuntas</th>
                                     <th style="text-align: center; width: 95px;">Laporan WA</th>
                                 </tr>
                             </thead>
                             <tbody id="trainerSummaryTableBody">
-                                <tr><td colspan="7" style="text-align: center; color: var(--text-secondary);">Memuat data perbandingan Trainer HO...</td></tr>
+                                <tr><td colspan="7" style="text-align: center; color: var(--text-secondary);">Memuat data rekap wilayah...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -1258,27 +1314,27 @@
             <div class="summary-card" style="border: 1.5px solid var(--primary);">
                 <h3 style="color: var(--primary); margin-bottom: 10px;">📑 Pusat Pembuatan Presentasi Eksekutif (PowerPoint)</h3>
                 <p style="font-size: 12px; color: var(--text); line-height: 1.6; margin-bottom: 20px;">
-                    Susun laporan presentasi PowerPoint (.pptx) secara otomatis berdasarkan data performa nasional terkini dalam struktur slide terpadu:
+                    Susun laporan presentasi PowerPoint (.pptx) secara otomatis berdasarkan data progres dan capaian nasional terkini dalam struktur slide terpadu:
                 </p>
                 
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 25px;">
                     <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px;">
-                        <div style="font-weight: 700; color: var(--primary); font-size: 12px;">1. Ikhtisar Performa Nasional</div>
+                        <div style="font-weight: 700; color: var(--primary); font-size: 12px;">1. Ikhtisar Progres Nasional</div>
                     </div>
                     <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px;">
-                        <div style="font-weight: 700; color: var(--primary); font-size: 12px;">2. Peringkat 10 Gerai Terbaik</div>
+                        <div style="font-weight: 700; color: var(--primary); font-size: 12px;">2. 10 Store Capaian Tertinggi</div>
                     </div>
                     <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px;">
-                        <div style="font-weight: 700; color: var(--primary); font-size: 12px;">3. Indeks Rata-Rata per Modul</div>
+                        <div style="font-weight: 700; color: var(--primary); font-size: 12px;">3. Indeks Rata-Rata per Fase</div>
                     </div>
                     <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px;">
-                        <div style="font-weight: 700; color: var(--primary); font-size: 12px;">4. Visualisasi Distribusi Gerai</div>
+                        <div style="font-weight: 700; color: var(--primary); font-size: 12px;">4. Visualisasi Progres Store</div>
                     </div>
                     <div id="pptTrainerSlideCard" style="display: none; background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px;">
-                        <div style="font-weight: 700; color: var(--primary); font-size: 12px;">5. Rekapitulasi Trainer HO (Admin)</div>
+                        <div style="font-weight: 700; color: var(--primary); font-size: 12px;">5. Rekap Progres Wilayah (Admin)</div>
                     </div>
                     <div style="background: var(--gray-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px;">
-                        <div style="font-weight: 700; color: var(--primary); font-size: 12px;">• Rekapitulasi Seluruh Gerai</div>
+                        <div style="font-weight: 700; color: var(--primary); font-size: 12px;">• Rekapitulasi Seluruh Store</div>
                     </div>
                 </div>
 
@@ -1298,11 +1354,11 @@
         </div>
     </div>
 
-    <!-- MODAL POPUP DETAIL KARYAWAN GERAI -->
+    <!-- MODAL POPUP DETAIL SA STORE -->
     <div id="storeStaffModal" class="modal-overlay">
         <div class="modal-card">
             <div class="modal-header">
-                <h3 id="modalStoreTitle">Rincian Penyelesaian Tim Gerai</h3>
+                <h3 id="modalStoreTitle">Rincian Progres Tim SA</h3>
                 <button type="button" class="close-modal-btn" onclick="closeStoreStaffModal()">×</button>
             </div>
             <div id="modalStoreContent"></div>
@@ -1312,7 +1368,7 @@
     <!-- FOOTER & CREDIT -->
     <footer class="app-footer">
         <div>Framework by Bu Alia | Developed by <span>Novi Riyanto</span></div>
-        <div style="margin-top: 4px; font-size: 10px;">Digimap Retail Competency & Performance Analytics System</div>
+        <div style="margin-top: 4px; font-size: 10px;">Sales Associate Assessment — Pemantauan Progres Coaching & Kesiapan SA</div>
     </footer>
 
 </main>
@@ -1334,7 +1390,7 @@
     let storeSortField = 'name';
     let storeSortAsc = true;
 
-    // Daftar Lengkap 104 Gerai Digimap (M118 s.d. M297)
+    // Daftar Lengkap 104 Store Digimap (M118 s.d. M297)
     const additionalStores = [
         "M118 Digimap Pondok Indah Mall 3", "M119 Digimap Centrepoint Mall Medan", "M120 Digimap Sun Plaza Medan", 
         "M121 Digimap Tunjungan Plaza 3 Surabaya", "M122 Digimap Galaxy Mall Surabaya", "M123 Digimap Mall Bali Galeria", 
@@ -1459,11 +1515,96 @@
         ]
     };
 
+    const PHASE_MAX_MAP = {};
+    let TOTAL_ALL_PHASES_MAX = 0;
+    Object.keys(phasesData).forEach(pName => {
+        const m = phasesData[pName].reduce((sum, item) => sum + item.max, 0);
+        PHASE_MAX_MAP[pName] = m;
+        TOTAL_ALL_PHASES_MAX += m;
+    });
+
     const scores = {};
     const notes = {};
     const completedPhases = {};
     let activePhaseKey = "";
     let cachedTrainerSummaryForWA = [];
+    let cachedPhaseAvgNumbers = new Array(Object.keys(phasesData).length).fill(0);
+    let cachedPerfMaxNumbers = Object.keys(phasesData).map(k => PHASE_MAX_MAP[k]);
+
+    // Normalisasi pasangan Trainer HO & Partner Trainer
+    function formatTrainerTeamLabel(rawName) {
+        if (!rawName || String(rawName).trim() === "" || String(rawName).trim().toLowerCase() === "unassigned") {
+            return "Menunggu Penugasan";
+        }
+        const cleaned = String(rawName).trim();
+        const lower = cleaned.toLowerCase();
+
+        if (lower.includes("dharma") || lower.includes("nentri")) {
+            return "Dharma Wangga & Nentri Firmadoni";
+        }
+        if (lower.includes("novi") || lower.includes("arry") || lower.includes("frandy")) {
+            return "Novi Riyanto & Frandy Putra";
+        }
+        if (lower.includes("putra") || lower.includes("zali") || lower.includes("zaliana")) {
+            return "Putra Riza Zaliana";
+        }
+        return cleaned;
+    }
+
+    function extractRawTrainerFromEmp(empObj) {
+        if (!empObj) return "";
+        let rawTrainer = empObj['Trainer HO'] || empObj['trainerHO'] || empObj['Trainer_HO'];
+        if (!rawTrainer) {
+            for (let key in empObj) {
+                if (key.replace(/[\s_]/g, "").toLowerCase() === "trainerho") {
+                    rawTrainer = empObj[key];
+                    break;
+                }
+            }
+        }
+        return rawTrainer ? String(rawTrainer).trim() : "";
+    }
+
+    function isDarkThemeActive() {
+        return document.documentElement.getAttribute('data-theme') === 'dark';
+    }
+
+    function getChartPalette() {
+        const dark = isDarkThemeActive();
+        return {
+            labelColor: dark ? '#f8fafc' : '#0f172a',
+            tickColor: dark ? '#cbd5e1' : '#334155',
+            gridColor: dark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(15, 23, 42, 0.08)',
+            doughnutBorder: dark ? '#131c31' : '#ffffff'
+        };
+    }
+
+    function applyChartThemeColors() {
+        const pal = getChartPalette();
+        [performanceChart, allStoresChart].forEach(ch => {
+            if (!ch) return;
+            if (ch.options.scales && ch.options.scales.x) {
+                ch.options.scales.x.ticks.color = pal.tickColor;
+                ch.options.scales.x.grid.color = pal.gridColor;
+            }
+            if (ch.options.scales && ch.options.scales.y) {
+                ch.options.scales.y.ticks.color = pal.tickColor;
+                ch.options.scales.y.grid.color = pal.gridColor;
+            }
+            if (ch.options.plugins && ch.options.plugins.datalabels) {
+                ch.options.plugins.datalabels.color = pal.labelColor;
+            }
+            ch.update();
+        });
+
+        if (phaseDoughnutChart) {
+            if (phaseDoughnutChart.options.plugins && phaseDoughnutChart.options.plugins.legend && phaseDoughnutChart.options.plugins.legend.labels) {
+                phaseDoughnutChart.options.plugins.legend.labels.color = pal.tickColor;
+            }
+            phaseDoughnutChart.data.datasets[0].borderColor = pal.doughnutBorder;
+            phaseDoughnutChart.update();
+        }
+    }
 
     window.onload = function() {
         let todayStr = new Date().toISOString().slice(0, 10);
@@ -1476,6 +1617,7 @@
         initChart();
         initAllStoresChart();
         initPhaseDoughnutChart();
+        applyChartThemeColors();
 
         preloadAllInitialData(false);
     };
@@ -1499,14 +1641,14 @@
     }
 
     function preloadAllInitialData(isManualRefresh = false) {
-        updateUniversalLoading(25, isManualRefresh ? "Memperbarui basis data penilaian dari server pusat..." : "Menyinkronkan direktori karyawan dan basis data penilaian nasional...");
+        updateUniversalLoading(25, isManualRefresh ? "Memperbarui basis data coaching dari server pusat..." : "Menyinkronkan direktori SA dan basis data coaching...");
 
         Promise.all([
             fetch(WEB_APP_URL).then(r => r.json()),
             fetch(`${WEB_APP_URL}?action=getHistory`).then(r => r.json())
         ])
         .then(([empData, histData]) => {
-            updateUniversalLoading(80, "Menyiapkan analitik kinerja nasional dan gerai...");
+            updateUniversalLoading(80, "Menyiapkan ringkasan progres nasional dan store...");
             masterEmployees = Array.isArray(empData) ? empData : [];
             globalHistoryData = Array.isArray(histData) ? histData : [];
             isInitialDataLoaded = true;
@@ -1522,7 +1664,7 @@
 
             const allStoresNameFilter = document.getElementById('allStoresNameFilter');
             if(allStoresNameFilter) {
-                allStoresNameFilter.innerHTML = `<option value="all">Seluruh Gerai Nasional</option>`;
+                allStoresNameFilter.innerHTML = `<option value="all">Seluruh Store Nasional</option>`;
                 combinedStores.forEach(st => {
                     allStoresNameFilter.innerHTML += `<option value="${st}">${st}</option>`;
                 });
@@ -1530,17 +1672,9 @@
 
             let trainers = [];
             masterEmployees.forEach(item => {
-                let rawTr = item['Trainer HO'] || item['trainerHO'] || item['Trainer_HO'];
-                if (!rawTr) {
-                    for (let key in item) {
-                        if (key.replace(/[\s_]/g, "").toLowerCase() === "trainerho") {
-                            rawTr = item[key];
-                            break;
-                        }
-                    }
-                }
-                if (rawTr && String(rawTr).trim() !== "") {
-                    trainers.push(String(rawTr).trim());
+                let rawTr = extractRawTrainerFromEmp(item);
+                if (rawTr) {
+                    trainers.push(formatTrainerTeamLabel(rawTr));
                 }
             });
             trainers = [...new Set(trainers)].sort();
@@ -1548,7 +1682,7 @@
             let trainerSelect = document.getElementById('storeProgressTrainerFilter');
             if (trainerSelect) {
                 let prevTrainer = trainerSelect.value;
-                trainerSelect.innerHTML = `<option value="all">Seluruh Trainer HO</option>`;
+                trainerSelect.innerHTML = `<option value="all">Seluruh Wilayah Pembinaan</option>`;
                 trainers.forEach(tr => {
                     trainerSelect.innerHTML += `<option value="${tr}">${tr}</option>`;
                 });
@@ -1702,6 +1836,7 @@
             document.getElementById('themeTextMobile').innerText = 'Dark';
             document.getElementById('themeTextDesktop').innerText = 'Midnight Blue';
         }
+        applyChartThemeColors();
     }
 
     function resetAssessmentState() {
@@ -1731,7 +1866,7 @@
         const staffSelect = document.getElementById('staffInput');
         const prevStaff = preserveStaffSelection ? staffSelect.value : "";
 
-        staffSelect.innerHTML = '<option value="">Pilih Sales Assistant...</option>';
+        staffSelect.innerHTML = '<option value="">Pilih Sales Assistant (SA)...</option>';
         resetAssessmentState();
 
         if (!storeInputVal) {
@@ -1754,7 +1889,7 @@
             if (prevStaff) staffSelect.value = prevStaff;
             applySelectedStaffFromMemory();
         } else {
-            staffSelect.innerHTML = '<option value="">Tidak ada karyawan terdaftar di gerai ini</option>';
+            staffSelect.innerHTML = '<option value="">Tidak ada SA terdaftar di store ini</option>';
             document.getElementById('storeStaffRosterSection').style.display = 'none';
             initDashboard();
         }
@@ -1853,7 +1988,7 @@
         });
 
         if (visibleStaff.length === 0) {
-            rosterGrid.innerHTML = `<div style="font-size: 12px; color: var(--text-secondary); padding: 8px;">Tidak ada karyawan pada kategori filter ini.</div>`;
+            rosterGrid.innerHTML = `<div style="font-size: 12px; color: var(--text-secondary); padding: 8px;">Tidak ada SA pada kategori filter ini.</div>`;
             return;
         }
 
@@ -1934,7 +2069,7 @@
                 : (staffName ? "phase-card incomplete-active" : "phase-card");
             let iconIndicator = isDone 
                 ? '<span style="color: var(--success); font-weight: bold; font-size: 11px;">✓ Tuntas</span>' 
-                : '<span style="color: #e11d48; font-weight: bold; font-size: 11px;">• Belum Dinilai</span>';
+                : '<span style="color: #e11d48; font-weight: bold; font-size: 11px;">• Dalam Proses</span>';
 
             gridContainer.innerHTML += `
                 <div class="${cardClass}" onclick="openPhase('${phaseName}', false)">
@@ -1974,6 +2109,7 @@
         } else if (tabId === 'storeProgressTab') {
             renderStoreProgressTab();
         }
+        applyChartThemeColors();
     }
 
     function switchStoreProgressSubTab(mode) {
@@ -2016,7 +2152,7 @@
         const date = document.getElementById('coachingDate').value;
 
         if (!store || !staff || !date) {
-            alert('⚠️ Mohon lengkapi pilihan Gerai, Nama Sales Assistant, dan Tanggal Pelaksanaan terlebih dahulu.');
+            alert('⚠️ Mohon lengkapi pilihan Store, Nama SA, dan Tanggal Pelaksanaan terlebih dahulu.');
             return false;
         }
         return true;
@@ -2026,7 +2162,7 @@
         if (!validateMetaForCoaching()) return;
 
         if (completedPhases[phaseName] && !isAuditorMode && !preserveScores) {
-            alert(`⚠️ EVALUASI TELAH TERCATAT\n\nModul "${phaseName}" untuk Sales Assistant ini sudah tuntas pada periode berjalan.`);
+            alert(`⚠️ EVALUASI TELAH TERCATAT\n\nFase "${phaseName}" untuk SA ini sudah tuntas pada periode berjalan.`);
             return;
         }
 
@@ -2164,8 +2300,8 @@
         initDashboard();
     }
 
-    /* WARNA CHART TETAP DIPERTAHANKAN PERSIS SEPERTI ASLINYA */
     function initChart() {
+        const pal = getChartPalette();
         const ctx = document.getElementById('performanceChart').getContext('2d');
         performanceChart = new Chart(ctx, {
             type: 'bar',
@@ -2181,10 +2317,34 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                scales: { y: { beginAtZero: true, max: 20, grace: '15%' } },
+                scales: {
+                    x: { ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } },
+                    y: { beginAtZero: true, max: 22, grace: '15%', ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } }
+                },
                 plugins: {
                     legend: { display: false },
-                    datalabels: { anchor: 'end', align: 'top', font: { weight: 'bold', size: 10 }, color: '#1d1d1f' }
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => {
+                                const val = ctx.raw || 0;
+                                const maxP = cachedPerfMaxNumbers[ctx.dataIndex] || 1;
+                                const pct = Math.round((val / maxP) * 100);
+                                return `Skor: ${val}/${maxP} Poin (${pct}% Capaian)`;
+                            }
+                        }
+                    },
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'top',
+                        font: { weight: 'bold', size: 9 },
+                        color: pal.labelColor,
+                        formatter: (val, ctx) => {
+                            if (!val) return '0';
+                            const maxP = cachedPerfMaxNumbers[ctx.dataIndex] || 1;
+                            const pct = Math.round((val / maxP) * 100);
+                            return `${val} (${pct}%)`;
+                        }
+                    }
                 }
             },
             plugins: [ChartDataLabels]
@@ -2192,13 +2352,14 @@
     }
 
     function initAllStoresChart() {
+        const pal = getChartPalette();
         const ctx = document.getElementById('allStoresChart').getContext('2d');
         allStoresChart = new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: ['Tuntas (100%)', 'Dalam Proses', 'Belum Terjadwal'],
+                labels: ['Tuntas (100%)', 'Dalam Proses', 'Menunggu Sesi'],
                 datasets: [{
-                    label: 'Jumlah Gerai',
+                    label: 'Jumlah Store',
                     data: [0, 0, 0],
                     backgroundColor: ['#34c759', '#0071e3', '#dc2626'],
                     borderRadius: 6
@@ -2209,15 +2370,30 @@
                 maintainAspectRatio: false,
                 plugins: {
                     legend: { display: false },
-                    datalabels: { anchor: 'end', align: 'top', font: { weight: 'bold', size: 11 }, color: '#1d1d1f' }
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'top',
+                        font: { weight: 'bold', size: 10 },
+                        color: pal.labelColor,
+                        formatter: (val, ctx) => {
+                            const arr = ctx.dataset.data || [];
+                            const total = arr.reduce((a, b) => a + b, 0);
+                            const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+                            return `${val} (${pct}%)`;
+                        }
+                    }
                 },
-                scales: { y: { beginAtZero: true, grace: '15%' } }
+                scales: {
+                    x: { ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } },
+                    y: { beginAtZero: true, grace: '18%', ticks: { color: pal.tickColor }, grid: { color: pal.gridColor } }
+                }
             },
             plugins: [ChartDataLabels]
         });
     }
 
     function initPhaseDoughnutChart() {
+        const pal = getChartPalette();
         const ctx = document.getElementById('phaseDoughnutChart').getContext('2d');
         phaseDoughnutChart = new Chart(ctx, {
             type: 'doughnut',
@@ -2230,21 +2406,34 @@
                         '#06b6d4', '#ec4899', '#84cc16', '#6366f1', '#14b8a6'
                     ],
                     borderWidth: 2,
-                    borderColor: '#ffffff'
+                    borderColor: pal.doughnutBorder
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { position: 'right', labels: { boxWidth: 10, font: { size: 9 } } },
+                    legend: { position: 'right', labels: { boxWidth: 10, font: { size: 9 }, color: pal.tickColor } },
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => {
+                                const pct = ctx.raw || 0;
+                                const avgPt = cachedPhaseAvgNumbers[ctx.dataIndex] || 0;
+                                return `${ctx.label}: ${avgPt.toFixed(1)} Poin (${pct}% Capaian)`;
+                            }
+                        }
+                    },
                     datalabels: {
-                        formatter: (value) => value > 0 ? value + '%' : '',
+                        formatter: (value, ctx) => {
+                            if (value <= 0) return '';
+                            const avgPt = cachedPhaseAvgNumbers[ctx.dataIndex] || 0;
+                            return `${avgPt.toFixed(1)} (${value}%)`;
+                        },
                         color: '#ffffff',
-                        font: { weight: 'bold', size: 9 }
+                        font: { weight: 'bold', size: 8 }
                     }
                 },
-                cutout: '60%'
+                cutout: '58%'
             },
             plugins: [ChartDataLabels]
         });
@@ -2268,6 +2457,7 @@
         contentBodyEl.style.display = 'flex';
 
         const tableBody = document.getElementById('summaryTableBody');
+        const tableFoot = document.getElementById('summaryTableFoot');
         const auditTableBody = document.getElementById('auditTableBody');
         const storeProgressTableBody = document.getElementById('storeProgressTableBody');
         const staffLabelEl = document.getElementById('activeStaffLabel');
@@ -2284,6 +2474,7 @@
         let chartScores = new Array(phaseKeys.length).fill(0);
         let totalOverallScore = 0;
         let completedCount = 0;
+        let activeMaxWeightSum = 0;
 
         let coachingPhaseScoresMap = {};
         let coachingPhaseNotesMap = {};
@@ -2300,7 +2491,7 @@
                         auditList.push({
                             date: cleanDate,
                             phase: item.phaseName,
-                            auditor: item.auditor || "Auditor",
+                            auditor: item.auditor || "Evaluator",
                             score: Number(item.totalScore || 0),
                             notes: item.notes || "-"
                         });
@@ -2316,25 +2507,48 @@
             let phaseScore = coachingPhaseScoresMap[phaseName] !== undefined ? coachingPhaseScoresMap[phaseName] : 0;
             let isDone = coachingPhaseScoresMap[phaseName] !== undefined;
             let notesText = coachingPhaseNotesMap[phaseName] ? coachingPhaseNotesMap[phaseName] : '-';
+            let maxP = PHASE_MAX_MAP[phaseName] || 1;
+            let pctPhase = Math.round((phaseScore / maxP) * 100);
 
-            if (isDone) completedCount++;
+            if (isDone) {
+                completedCount++;
+                activeMaxWeightSum += maxP;
+            }
             totalOverallScore += phaseScore;
             chartScores[index] = phaseScore;
 
-            let statusBadge = isDone ? '<span style="color:var(--success); font-weight:600;">Tuntas ✓</span>' : '<span style="color:var(--text-secondary);">Belum</span>';
+            let statusBadge = isDone ? '<span style="color:var(--success); font-weight:600;">Tuntas ✓</span>' : '<span style="color:var(--text-secondary);">Dalam Proses</span>';
 
             tableBody.innerHTML += `
                 <tr>
                     <td style="font-weight: 600;">${phaseName}</td>
                     <td>${statusBadge}</td>
-                    <td style="text-align: center; font-weight: 600;">${phaseScore} Poin</td>
+                    <td style="text-align: center; font-weight: 700;">
+                        ${phaseScore} / ${maxP} Poin <span class="table-pct-pill">${pctPhase}%</span>
+                    </td>
                     <td style="font-size: 11px; color: var(--text-secondary);">${notesText}</td>
                 </tr>
             `;
         });
 
+        let finalCappedScore = totalOverallScore > TOTAL_ALL_PHASES_MAX ? TOTAL_ALL_PHASES_MAX : totalOverallScore;
+        let avgPerPhaseIndividual = completedCount > 0 ? (finalCappedScore / completedCount).toFixed(1) : "0.0";
+        let avgPctIndividual = activeMaxWeightSum > 0 ? Math.round((finalCappedScore / activeMaxWeightSum) * 100) : 0;
+
+        if (tableFoot) {
+            tableFoot.innerHTML = `
+                <tr>
+                    <td colspan="2">Rata-Rata Capaian / Fase Aktif (${completedCount}/${phaseKeys.length} Fase)</td>
+                    <td style="text-align: center; color: var(--primary);">
+                        ${avgPerPhaseIndividual} Poin <span class="table-pct-pill">${avgPctIndividual}% Capaian</span>
+                    </td>
+                    <td style="font-size: 11px; color: var(--text-secondary);">Total Kumulatif: ${finalCappedScore} / ${TOTAL_ALL_PHASES_MAX} Poin</td>
+                </tr>
+            `;
+        }
+
         if (auditList.length === 0) {
-            auditTableBody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-secondary);">Belum terdapat catatan audit untuk periode ini.</td></tr>`;
+            auditTableBody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-secondary);">Belum terdapat catatan observasi untuk periode ini.</td></tr>`;
         } else {
             auditList.forEach(audit => {
                 auditTableBody.innerHTML += `
@@ -2349,8 +2563,9 @@
             });
         }
 
-        let finalCappedScore = totalOverallScore > 108 ? 108 : totalOverallScore;
-        document.getElementById('summaryTotalScore').innerText = `${finalCappedScore} / 100`;
+        document.getElementById('summaryAvgPerPhase').innerText = `${avgPerPhaseIndividual} Poin`;
+        document.getElementById('summaryAvgPctBadge').innerText = `${avgPctIndividual}% Capaian`;
+        document.getElementById('summaryTotalScore').innerText = `${finalCappedScore} / ${TOTAL_ALL_PHASES_MAX}`;
         document.getElementById('summaryCompletedPhases').innerText = `${completedCount} / ${phaseKeys.length}`;
 
         if (performanceChart) {
@@ -2360,16 +2575,14 @@
 
         storeProgressTableBody.innerHTML = '';
         let storeStaffList = masterEmployees.filter(emp => emp.store && emp.store.trim().toLowerCase() === store.toLowerCase());
-
-        let sumStoreScores = 0;
         let storeCompletedStaffCount = 0;
-        let activeStoreStaffCount = 0;
 
         storeStaffList.forEach(emp => {
             let empName = emp.name.trim();
             let empHistory = historyData.filter(item => item.staffName && item.staffName.toLowerCase() === empName.toLowerCase());
             
             let empPhaseMap = {};
+            let empActiveMax = 0;
             empHistory.forEach(item => {
                 let cleanDate = item.coachingDate ? item.coachingDate.slice(0, 10) : "";
                 let itemMonth = cleanDate ? cleanDate.slice(0, 7) : "";
@@ -2379,39 +2592,40 @@
                 }
             });
 
+            Object.keys(empPhaseMap).forEach(pK => { empActiveMax += (PHASE_MAX_MAP[pK] || 0); });
             let uniqueCompletedPhases = Object.keys(empPhaseMap).length;
             let totalScoreUnik = Object.values(empPhaseMap).reduce((sum, score) => sum + score, 0);
-            let finalCappedKumulatif = totalScoreUnik > 108 ? 108 : totalScoreUnik;
-            
-            sumStoreScores += finalCappedKumulatif;
-            if (finalCappedKumulatif > 0) activeStoreStaffCount++;
+            let finalCappedKumulatif = Math.min(totalScoreUnik, TOTAL_ALL_PHASES_MAX);
+            let avgPhaseSa = uniqueCompletedPhases > 0 ? (finalCappedKumulatif / uniqueCompletedPhases).toFixed(1) : "0.0";
+            let pctSa = empActiveMax > 0 ? Math.round((finalCappedKumulatif / empActiveMax) * 100) : 0;
+
             if (uniqueCompletedPhases >= phaseKeys.length) storeCompletedStaffCount++;
 
             let progressBadge = uniqueCompletedPhases >= phaseKeys.length 
                 ? '<span style="color:var(--success); font-weight:600;">Tuntas (100%)</span>' 
-                : (uniqueCompletedPhases > 0 ? '<span style="color:var(--primary); font-weight:600;">Dalam Proses</span>' : '<span style="color:var(--text-secondary);">Belum Terjadwal</span>');
+                : (uniqueCompletedPhases > 0 ? '<span style="color:var(--primary); font-weight:600;">Dalam Proses</span>' : '<span style="color:var(--text-secondary);">Menunggu Sesi</span>');
 
             storeProgressTableBody.innerHTML += `
                 <tr>
                     <td style="font-weight: 600;">${empName}</td>
                     <td style="text-align: center;">${uniqueCompletedPhases} / ${phaseKeys.length}</td>
+                    <td style="text-align: center; font-weight: 700; color: var(--primary);">
+                        ${avgPhaseSa} Poin <span class="table-pct-pill">${pctSa}%</span>
+                    </td>
                     <td style="text-align: center; font-weight: 600;">${finalCappedKumulatif} Poin</td>
-                    <td style="text-align: center; font-size: 11px; color: var(--text-secondary);">${selectedMonthYear}</td>
                     <td>${progressBadge}</td>
                 </tr>
             `;
         });
 
-        let avgStoreScoreVal = activeStoreStaffCount > 0 ? Math.round(sumStoreScores / activeStoreStaffCount) : 0;
         let storeCompletionPct = storeStaffList.length > 0 ? Math.round((storeCompletedStaffCount / storeStaffList.length) * 100) : 0;
-
-        document.getElementById('summaryStoreAvgScore').innerText = `${avgStoreScoreVal} Poin`;
         document.getElementById('summaryStoreCompletion').innerText = `${storeCompletionPct}%`;
     }
 
-    // RENDER MENU PROGRES GERAI
+    // RENDER MENU PROGRES STORE
     function renderStoreProgressTab() {
         const tableBody = document.getElementById('allStoresDetailedTableBody');
+        const tableFoot = document.getElementById('allStoresDetailedTableFoot');
         const trainerSummaryBody = document.getElementById('trainerSummaryTableBody');
         const selectedMonthYear = document.getElementById('storeProgressMonthFilter').value || new Date().toISOString().slice(0, 7);
         const selectedTrainer = document.getElementById('storeProgressTrainerFilter').value;
@@ -2430,26 +2644,18 @@
         let displayedTotalStaff = 0;
         let displayedCompletedStaff = 0;
         let displayedScoreSum = 0;
-        let displayedActiveStaff = 0;
+        let displayedEvaluatedPhasesSum = 0;
+        let displayedMaxWeightSum = 0;
 
         allStores.forEach((storeName) => {
             let storeStaff = masterEmployees.filter(emp => emp.store && emp.store.trim().toLowerCase() === storeName.toLowerCase());
             let totalStaffCount = storeStaff.length;
 
-            let trainerHO = "Unassigned";
+            let trainerTeam = "Menunggu Penugasan";
             if (storeStaff.length > 0) {
-                let empObj = storeStaff[0];
-                let rawTrainer = empObj['Trainer HO'] || empObj['trainerHO'] || empObj['Trainer_HO'];
-                if (!rawTrainer) {
-                    for (let key in empObj) {
-                        if (key.replace(/[\s_]/g, "").toLowerCase() === "trainerho") {
-                            rawTrainer = empObj[key];
-                            break;
-                        }
-                    }
-                }
-                if (rawTrainer && String(rawTrainer).trim() !== "") {
-                    trainerHO = String(rawTrainer).trim();
+                let rawTrainer = extractRawTrainerFromEmp(storeStaff[0]);
+                if (rawTrainer) {
+                    trainerTeam = formatTrainerTeamLabel(rawTrainer);
                 }
             }
 
@@ -2462,7 +2668,8 @@
 
             let completedStaffCount = 0;
             let totalStoreScoreAccumulated = 0;
-            let activeStoreStaffCount = 0;
+            let totalStoreEvaluatedPhases = 0;
+            let totalStoreActiveMaxWeight = 0;
             let staffCompletedList = [];
             let staffIncompleteList = [];
 
@@ -2474,33 +2681,46 @@
                 
                 let uniquePhases = Object.keys(empPhaseScores).length;
                 let empScore = Object.values(empPhaseScores).reduce((a, b) => a + b, 0);
-                let cappedEmpScore = Math.min(empScore, 108);
+                let cappedEmpScore = Math.min(empScore, TOTAL_ALL_PHASES_MAX);
+                let empMaxSum = Object.keys(empPhaseScores).reduce((s, k) => s + (PHASE_MAX_MAP[k] || 0), 0);
 
-                totalStoreScoreAccumulated += cappedEmpScore;
-                if (cappedEmpScore > 0) activeStoreStaffCount++;
+                if (uniquePhases > 0) {
+                    totalStoreScoreAccumulated += cappedEmpScore;
+                    totalStoreEvaluatedPhases += uniquePhases;
+                    totalStoreActiveMaxWeight += empMaxSum;
+                }
 
                 if (uniquePhases >= totalPhasesCount) {
                     completedStaffCount++;
                     staffCompletedList.push(empName);
                 } else {
-                    staffIncompleteList.push(`${empName} (${uniquePhases}/${totalPhasesCount} modul)`);
+                    staffIncompleteList.push(`${empName} (${uniquePhases}/${totalPhasesCount} fase)`);
                 }
             });
 
-            let avgStoreScore = activeStoreStaffCount > 0 ? Math.round(totalStoreScoreAccumulated / activeStoreStaffCount) : 0;
+            let avgStorePerPhase = totalStoreEvaluatedPhases > 0 ? Number((totalStoreScoreAccumulated / totalStoreEvaluatedPhases).toFixed(1)) : 0;
+            let storeAchievementPct = totalStoreActiveMaxWeight > 0 ? Math.round((totalStoreScoreAccumulated / totalStoreActiveMaxWeight) * 100) : 0;
             let completionPct = totalStaffCount > 0 ? Math.round((completedStaffCount / totalStaffCount) * 100) : 0;
 
-            if (!trainerMap[trainerHO]) {
-                trainerMap[trainerHO] = { storesSet: new Set(), totalStaff: 0, completedStaff: 0, sumScores: 0, activeStaffCount: 0 };
+            if (!trainerMap[trainerTeam]) {
+                trainerMap[trainerTeam] = {
+                    storesSet: new Set(),
+                    totalStaff: 0,
+                    completedStaff: 0,
+                    sumScores: 0,
+                    sumEvaluatedPhases: 0,
+                    sumActiveMax: 0
+                };
             }
-            trainerMap[trainerHO].storesSet.add(storeName);
-            trainerMap[trainerHO].totalStaff += totalStaffCount;
-            trainerMap[trainerHO].completedStaff += completedStaffCount;
-            trainerMap[trainerHO].sumScores += totalStoreScoreAccumulated;
-            trainerMap[trainerHO].activeStaffCount += activeStoreStaffCount;
+            trainerMap[trainerTeam].storesSet.add(storeName);
+            trainerMap[trainerTeam].totalStaff += totalStaffCount;
+            trainerMap[trainerTeam].completedStaff += completedStaffCount;
+            trainerMap[trainerTeam].sumScores += totalStoreScoreAccumulated;
+            trainerMap[trainerTeam].sumEvaluatedPhases += totalStoreEvaluatedPhases;
+            trainerMap[trainerTeam].sumActiveMax += totalStoreActiveMaxWeight;
 
             if (selectedTrainer && selectedTrainer !== 'all') {
-                if (trainerHO.toLowerCase() !== selectedTrainer.toLowerCase()) return;
+                if (trainerTeam.toLowerCase() !== selectedTrainer.toLowerCase()) return;
             }
             if (searchQuery && !storeName.toLowerCase().includes(searchQuery)) {
                 return;
@@ -2513,7 +2733,8 @@
             displayedTotalStaff += totalStaffCount;
             displayedCompletedStaff += completedStaffCount;
             displayedScoreSum += totalStoreScoreAccumulated;
-            displayedActiveStaff += activeStoreStaffCount;
+            displayedEvaluatedPhasesSum += totalStoreEvaluatedPhases;
+            displayedMaxWeightSum += totalStoreActiveMaxWeight;
 
             let cacheKey = `${storeName}_${selectedMonthYear}`;
             storeStaffCacheMap[cacheKey] = {
@@ -2523,10 +2744,11 @@
 
             displayedRowsData.push({
                 storeName,
-                trainerHO,
+                trainerTeam,
                 totalStaffCount,
                 completedStaffCount,
-                avgStoreScore,
+                avgStorePerPhase,
+                storeAchievementPct,
                 completionPct
             });
         });
@@ -2534,7 +2756,7 @@
         // Pengurutan kolom
         displayedRowsData.sort((a, b) => {
             let cmp = 0;
-            if (storeSortField === 'score') cmp = a.avgStoreScore - b.avgStoreScore;
+            if (storeSortField === 'score') cmp = a.avgStorePerPhase - b.avgStorePerPhase;
             else if (storeSortField === 'pct') cmp = a.completionPct - b.completionPct;
             else cmp = a.storeName.localeCompare(b.storeName);
             return storeSortAsc ? cmp : -cmp;
@@ -2560,49 +2782,72 @@
                 <tr>
                     <td style="text-align: center; font-weight: bold;">${idx + 1}</td>
                     <td style="font-weight: 600;">${row.storeName}</td>
-                    <td style="font-size: 11px; color: var(--text-secondary);">${row.trainerHO}</td>
-                    <td style="text-align: center;">${row.totalStaffCount} Orang</td>
-                    <td style="text-align: center; font-weight: bold; color: var(--primary);">${row.avgStoreScore} Poin</td>
+                    <td style="text-align: center;">${row.totalStaffCount} SA</td>
+                    <td style="text-align: center; font-weight: bold; color: var(--primary);">
+                        ${row.avgStorePerPhase.toFixed(1)} Poin <span class="table-pct-pill">${row.storeAchievementPct}%</span>
+                    </td>
                     <td>${barHtml}</td>
                     <td style="text-align: center;">
-                        <button type="button" class="action-btn" onclick="openStoreStaffModalFromCache('${safeStore}', '${selectedMonthYear}')">Rincian Tim</button>
+                        <button type="button" class="action-btn" onclick="openStoreStaffModalFromCache('${safeStore}', '${selectedMonthYear}')">Rincian SA</button>
                     </td>
                 </tr>
             `;
         }).join('');
 
-        tableBody.innerHTML = tableRowsHTML || `<tr><td colspan="7" style="text-align: center; color: var(--text-secondary);">Tidak ada gerai yang sesuai dengan kriteria filter.</td></tr>`;
+        tableBody.innerHTML = tableRowsHTML || `<tr><td colspan="6" style="text-align: center; color: var(--text-secondary);">Tidak ada store yang sesuai dengan kriteria filter.</td></tr>`;
 
-        document.getElementById('spKpiStores').innerText = `${displayedRowsData.length} Gerai`;
+        let kpiAvgPerPhase = displayedEvaluatedPhasesSum > 0 ? (displayedScoreSum / displayedEvaluatedPhasesSum).toFixed(1) : "0.0";
+        let kpiAchievementPct = displayedMaxWeightSum > 0 ? Math.round((displayedScoreSum / displayedMaxWeightSum) * 100) : 0;
+        let kpiProgressPct = displayedTotalStaff > 0 ? Math.round((displayedCompletedStaff / displayedTotalStaff) * 100) : 0;
+
+        if (tableFoot) {
+            tableFoot.innerHTML = displayedRowsData.length > 0 ? `
+                <tr>
+                    <td colspan="2">Rata-Rata Keseluruhan (${displayedRowsData.length} Store Ditampilkan)</td>
+                    <td style="text-align: center;">${displayedTotalStaff} SA</td>
+                    <td style="text-align: center; color: var(--primary);">
+                        ${kpiAvgPerPhase} Poin <span class="table-pct-pill">${kpiAchievementPct}% Capaian</span>
+                    </td>
+                    <td>${kpiProgressPct}% Tuntas (${displayedCompletedStaff}/${displayedTotalStaff} SA)</td>
+                    <td></td>
+                </tr>
+            ` : '';
+        }
+
+        document.getElementById('spKpiStores').innerText = `${displayedRowsData.length} Store`;
         document.getElementById('spKpiStaff').innerText = `${displayedCompletedStaff} / ${displayedTotalStaff}`;
-        let kpiAvg = displayedActiveStaff > 0 ? Math.round(displayedScoreSum / displayedActiveStaff) : 0;
-        let kpiCompliance = displayedTotalStaff > 0 ? Math.round((displayedCompletedStaff / displayedTotalStaff) * 100) : 0;
-        document.getElementById('spKpiAvgScore').innerText = `${kpiAvg} Poin`;
-        document.getElementById('spKpiCompliance').innerText = `${kpiCompliance}%`;
+        document.getElementById('spKpiAvgScore').innerText = `${kpiAvgPerPhase} Poin`;
+        document.getElementById('spKpiAvgPctBadge').innerText = `${kpiAchievementPct}% Capaian`;
+        document.getElementById('spKpiCompliance').innerText = `${kpiProgressPct}%`;
 
-        // Render Sub-Tab Perbandingan Trainer HO (Hanya jika Mode Admin Aktif)
+        // Render Sub-Tab Rekap Progres Coaching Wilayah (Hanya jika Mode Admin Aktif)
         if (!isAuditorMode) return;
 
         let trainerSummaryHTML = "";
         let trainerKeys = Object.keys(trainerMap).sort();
 
         if (trainerKeys.length === 0) {
-            trainerSummaryBody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-secondary);">Belum terdapat data Trainer HO.</td></tr>`;
+            trainerSummaryBody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-secondary);">Belum terdapat data wilayah pembinaan.</td></tr>`;
         } else {
             trainerKeys.forEach(trName => {
                 if (selectedTrainer && selectedTrainer !== 'all' && trName.toLowerCase() !== selectedTrainer.toLowerCase()) return;
 
                 let data = trainerMap[trName];
                 let storeCount = data.storesSet.size;
-                let divisor = data.activeStaffCount > 0 ? data.activeStaffCount : 1;
-                let avgTrainerScore = Math.round(data.sumScores / divisor);
-                let trainerCompletionRate = data.totalStaff > 0 ? Math.round((data.completedStaff / data.totalStaff) * 100) : 0;
+                let avgPerPhaseStr = data.sumEvaluatedPhases > 0 ? (data.sumScores / data.sumEvaluatedPhases).toFixed(1) : "0.0";
+                let achPct = data.sumActiveMax > 0 ? Math.round((data.sumScores / data.sumActiveMax) * 100) : 0;
+                let progressRate = data.totalStaff > 0 ? Math.round((data.completedStaff / data.totalStaff) * 100) : 0;
                 let safeTrainer = trName.replace(/'/g, "\\'");
 
                 cachedTrainerSummaryForWA.push({
-                    name: trName, stores: storeCount, totalStaff: data.totalStaff,
-                    completedStaff: data.completedStaff, avgScore: avgTrainerScore,
-                    completionRate: trainerCompletionRate, month: selectedMonthYear
+                    name: trName,
+                    stores: storeCount,
+                    totalStaff: data.totalStaff,
+                    completedStaff: data.completedStaff,
+                    avgPerPhase: avgPerPhaseStr,
+                    achPct: achPct,
+                    progressRate: progressRate,
+                    month: selectedMonthYear
                 });
 
                 trainerSummaryHTML += `
@@ -2612,13 +2857,15 @@
                                 👤 ${trName}
                             </button>
                         </td>
-                        <td style="text-align: center; font-weight: 600;">${storeCount} Gerai</td>
-                        <td style="text-align: center;">${data.totalStaff} Orang</td>
-                        <td style="text-align: center; color: var(--success); font-weight: bold;">${data.completedStaff} Karyawan</td>
-                        <td style="text-align: center; font-weight: bold;">${avgTrainerScore} Poin</td>
-                        <td style="text-align: center; font-weight: bold; color: ${trainerCompletionRate >= 80 ? 'var(--success)' : 'var(--primary)'};">${trainerCompletionRate}% Kepatuhan</td>
+                        <td style="text-align: center; font-weight: 600;">${storeCount} Store</td>
+                        <td style="text-align: center;">${data.totalStaff} SA</td>
+                        <td style="text-align: center; color: var(--success); font-weight: bold;">${data.completedStaff} SA</td>
+                        <td style="text-align: center; font-weight: bold;">
+                            ${avgPerPhaseStr} Poin <span class="table-pct-pill">${achPct}%</span>
+                        </td>
+                        <td style="text-align: center; font-weight: bold; color: ${progressRate >= 80 ? 'var(--success)' : 'var(--primary)'};">${progressRate}% Tuntas</td>
                         <td style="text-align: center;">
-                            <button type="button" class="wa-btn" onclick="copyTrainerToWA('${safeTrainer}', ${storeCount}, ${data.totalStaff}, ${data.completedStaff}, ${avgTrainerScore}, ${trainerCompletionRate}, '${selectedMonthYear}')" style="padding: 4px 8px; font-size: 10px;">💬 Salin WA</button>
+                            <button type="button" class="wa-btn" onclick="copyTrainerToWA('${safeTrainer}', ${storeCount}, ${data.totalStaff}, ${data.completedStaff}, '${avgPerPhaseStr}', ${achPct}, ${progressRate}, '${selectedMonthYear}')" style="padding: 4px 8px; font-size: 10px;">💬 Salin WA</button>
                         </td>
                     </tr>
                 `;
@@ -2633,34 +2880,37 @@
         openStoreStaffModal(storeName, JSON.stringify(data.completed), JSON.stringify(data.incomplete));
     }
 
-    function copyTrainerToWA(name, stores, totalStaff, completedStaff, avgScore, completionRate, month) {
-        let waText = `👑 *LAPORAN KINERJA TRAINER HO* 👑\n` +
+    function copyTrainerToWA(name, stores, totalStaff, completedStaff, avgPerPhase, achPct, progressRate, month) {
+        let waText = `📊 *REKAP PROGRES COACHING & ASSESSMENT* 📊\n` +
                      `📅 Periode: ${month}\n` +
-                     `👤 Nama Trainer: *${name}*\n\n` +
-                     `🏢 Gerai Binaan: ${stores} Gerai\n` +
-                     `👥 Total Karyawan: ${totalStaff} Orang\n` +
-                     `✅ Karyawan Tuntas 100%: ${completedStaff} Orang\n` +
-                     `📈 Rata-Rata Skor Binaan: ${avgScore} Poin\n` +
-                     `🎯 Tingkat Kepatuhan: ${completionRate}%\n\n` +
-                     `_Digimap Retail Competency Portal_`;
+                     `👤 Pembina Wilayah: *${name}*\n\n` +
+                     `• Cakupan Wilayah: ${stores} Store | ${totalStaff} SA\n` +
+                     `• Progres Tuntas: ${completedStaff} SA (${progressRate}%)\n` +
+                     `• Rata-Rata Capaian / Fase: ${avgPerPhase} Poin (${achPct}% Capaian)\n\n` +
+                     `_Catatan: Rata-rata capaian per fase dihitung dari SA yang sudah mengikuti sesi pada periode berjalan._\n` +
+                     `_Sales Associate Assessment_`;
 
         navigator.clipboard.writeText(waText).then(() => {
-            alert(`✅ Laporan untuk Trainer "${name}" berhasil disalin.`);
+            alert(`✅ Rekap untuk "${name}" berhasil disalin.`);
         });
     }
 
     function copyAllTrainerSummaryToWA() {
         if (cachedTrainerSummaryForWA.length === 0) return;
         let selectedMonth = document.getElementById('storeProgressMonthFilter').value || new Date().toISOString().slice(0, 7);
-        let waText = `👑 *REKAPITULASI NASIONAL KINERJA TRAINER HO* 👑\n📅 Periode: ${selectedMonth}\n\n`;
+        let waText = `📊 *REKAP PROGRES COACHING & ASSESSMENT* 📊\n📅 Periode: ${selectedMonth}\n\n`;
 
         cachedTrainerSummaryForWA.forEach((tr, idx) => {
-            waText += `${idx + 1}. *${tr.name}* (Gerai: ${tr.stores}, Tim: ${tr.totalStaff}, Tuntas: ${tr.completedStaff}, Skor: ${tr.avgScore}, Kepatuhan: ${tr.completionRate}%)\n`;
+            waText += `${idx + 1}. *${tr.name}*\n` +
+                      `   • Cakupan Wilayah: ${tr.stores} Store | ${tr.totalStaff} SA\n` +
+                      `   • Progres Tuntas: ${tr.completedStaff} SA (${tr.progressRate}%)\n` +
+                      `   • Rata-Rata Capaian / Fase: ${tr.avgPerPhase} Poin (${tr.achPct}% Capaian)\n\n`;
         });
-        waText += `\n_Digimap Retail Competency Portal_`;
+        waText += `_Catatan: Rata-rata capaian per fase dihitung dari SA aktif pada periode berjalan._\n` +
+                  `_Sales Associate Assessment_`;
 
         navigator.clipboard.writeText(waText).then(() => {
-            alert("✅ Seluruh rekapitulasi Trainer HO berhasil disalin ke Clipboard.");
+            alert("✅ Seluruh rekap progres wilayah berhasil disalin ke Clipboard.");
         });
     }
 
@@ -2668,12 +2918,12 @@
         let completedArr = JSON.parse(completedJsonStr);
         let incompleteArr = JSON.parse(incompleteJsonStr);
 
-        document.getElementById('modalStoreTitle').innerText = `Rincian Penyelesaian Tim: ${storeName}`;
+        document.getElementById('modalStoreTitle').innerText = `Rincian Progres Tim SA: ${storeName}`;
         let contentHtml = `<h4 style="color: var(--success); margin: 0 0 8px 0; font-size: 13px;">✅ Tuntas (100%):</h4>`;
-        contentHtml += completedArr.length === 0 ? `<p style="font-size: 12px; color: var(--text-secondary);">Belum ada karyawan yang tuntas 100%.</p>` : `<ul style="font-size: 12px;">` + completedArr.map(n=>`<li><b>${n}</b></li>`).join('') + `</ul>`;
+        contentHtml += completedArr.length === 0 ? `<p style="font-size: 12px; color: var(--text-secondary);">Belum ada SA yang tuntas 100%.</p>` : `<ul style="font-size: 12px;">` + completedArr.map(n=>`<li><b>${n}</b></li>`).join('') + `</ul>`;
         
-        contentHtml += `<h4 style="color: #e11d48; margin: 15px 0 8px 0; font-size: 13px;">⏳ Dalam Proses / Belum Dievaluasi:</h4>`;
-        contentHtml += incompleteArr.length === 0 ? `<p style="font-size: 12px; color: var(--text-secondary);">Seluruh tim telah tuntas.</p>` : `<ul style="font-size: 12px;">` + incompleteArr.map(n=>`<li>${n}</li>`).join('') + `</ul>`;
+        contentHtml += `<h4 style="color: #e11d48; margin: 15px 0 8px 0; font-size: 13px;">⏳ Dalam Proses / Menunggu Sesi:</h4>`;
+        contentHtml += incompleteArr.length === 0 ? `<p style="font-size: 12px; color: var(--text-secondary);">Seluruh SA telah tuntas.</p>` : `<ul style="font-size: 12px;">` + incompleteArr.map(n=>`<li>${n}</li>`).join('') + `</ul>`;
 
         document.getElementById('modalStoreContent').innerHTML = contentHtml;
         document.getElementById('storeStaffModal').style.display = 'flex';
@@ -2683,7 +2933,7 @@
         document.getElementById('storeStaffModal').style.display = 'none';
     }
 
-    function exportTableToExcel(tableBodyId, filename = 'Laporan_Digimap.xlsx') {
+    function exportTableToExcel(tableBodyId, filename = 'Sales_Associate_Assessment.xlsx') {
         let tableBodyEl = document.getElementById(tableBodyId);
         if (!tableBodyEl) return;
 
@@ -2749,7 +2999,7 @@
                 return item.store && item.store.trim().toLowerCase() === storeName.toLowerCase() && itemMonth === selectedMonthYear && jenisSesi === "Coaching";
             });
 
-            let completedStaffCount = 0, totalAccumulatedPerStaff = 0, activeStaffInStore = 0;
+            let completedStaffCount = 0, totalAccumulatedPerStaff = 0, totalEvaluatedPhasesInStore = 0, totalActiveMaxInStore = 0;
 
             storeStaff.forEach(emp => {
                 let empHist = storeHistory.filter(item => item.staffName && item.staffName.toLowerCase() === emp.name.trim().toLowerCase());
@@ -2757,14 +3007,19 @@
                 empHist.forEach(h => { if (h.phaseName) empPhaseScores[h.phaseName] = Number(h.totalScore || 0); });
                 let uniquePhases = Object.keys(empPhaseScores).length;
                 let empScore = Object.values(empPhaseScores).reduce((a, b) => a + b, 0);
+                let empMaxSum = Object.keys(empPhaseScores).reduce((s, k) => s + (PHASE_MAX_MAP[k] || 0), 0);
 
-                let cappedEmp = Math.min(empScore, 108);
-                totalAccumulatedPerStaff += cappedEmp;
-                if (cappedEmp > 0) activeStaffInStore++;
+                let cappedEmp = Math.min(empScore, TOTAL_ALL_PHASES_MAX);
+                if (uniquePhases > 0) {
+                    totalAccumulatedPerStaff += cappedEmp;
+                    totalEvaluatedPhasesInStore += uniquePhases;
+                    totalActiveMaxInStore += empMaxSum;
+                }
                 if (uniquePhases >= totalPhasesCount) completedStaffCount++;
             });
 
-            let avgStoreScore = activeStaffInStore > 0 ? Math.round(totalAccumulatedPerStaff / activeStaffInStore) : 0;
+            let avgStorePerPhase = totalEvaluatedPhasesInStore > 0 ? Number((totalAccumulatedPerStaff / totalEvaluatedPhasesInStore).toFixed(1)) : 0;
+            let storeAchPct = totalActiveMaxInStore > 0 ? Math.round((totalAccumulatedPerStaff / totalActiveMaxInStore) * 100) : 0;
 
             let statusTag = 'notstarted';
             if (storeHistory.length === 0) {
@@ -2781,39 +3036,46 @@
             if (storeHistory.length > 0) {
                 activeStoresCount++;
                 if (selectedStatus === 'all' || selectedStatus === statusTag) {
-                    storeScoreArray.push({ store: storeName, score: avgStoreScore, staffDone: completedStaffCount, totalStaff: totalStaffCount });
+                    storeScoreArray.push({ store: storeName, score: avgStorePerPhase, achPct: storeAchPct, staffDone: completedStaffCount, totalStaff: totalStaffCount });
                 }
             } else if (selectedStatus === 'all' || selectedStatus === 'notstarted') {
-                storeScoreArray.push({ store: storeName, score: 0, staffDone: 0, totalStaff: totalStaffCount });
+                storeScoreArray.push({ store: storeName, score: 0, achPct: 0, staffDone: 0, totalStaff: totalStaffCount });
             }
         });
 
-        let phaseMaxMap = {};
-        Object.keys(phasesData).forEach(pName => {
-            phaseMaxMap[pName] = phasesData[pName].reduce((sum, item) => sum + item.max, 0);
-        });
-
         let phaseScoresSum = {}, phaseCounts = {};
+        let totalNationalScoreSum = 0;
+        let totalNationalEvaluatedCount = 0;
+
         globalHistoryData.filter(item => {
             let cleanDate = item.coachingDate ? item.coachingDate.slice(0, 10) : "";
             return cleanDate.slice(0, 7) === selectedMonthYear && (item.jenisSesi || "Coaching") === "Coaching";
         }).forEach(item => {
             if (item.phaseName) {
+                let scVal = Number(item.totalScore || 0);
                 if (!phaseScoresSum[item.phaseName]) { phaseScoresSum[item.phaseName] = 0; phaseCounts[item.phaseName] = 0; }
-                phaseScoresSum[item.phaseName] += Number(item.totalScore || 0);
+                phaseScoresSum[item.phaseName] += scVal;
                 phaseCounts[item.phaseName]++;
+                totalNationalScoreSum += scVal;
+                totalNationalEvaluatedCount++;
             }
         });
 
         let phaseAvgHTML = "";
         let phasePercentages = [];
+        let phaseAvgNums = [];
+        let sumPhaseAverages = 0;
+
         Object.keys(phasesData).forEach(pName => {
             let totalS = phaseScoresSum[pName] || 0;
             let count = phaseCounts[pName] || 0;
-            let avg = count > 0 ? (totalS / count).toFixed(1) : 0;
-            let maxP = phaseMaxMap[pName] || 0;
-            let pct = maxP > 0 ? Math.round((avg / maxP) * 100) : 0;
+            let avgNum = count > 0 ? Number((totalS / count).toFixed(1)) : 0;
+            let avg = avgNum.toFixed(1);
+            let maxP = PHASE_MAX_MAP[pName] || 0;
+            let pct = maxP > 0 ? Math.round((avgNum / maxP) * 100) : 0;
             phasePercentages.push(pct);
+            phaseAvgNums.push(avgNum);
+            sumPhaseAverages += avgNum;
 
             phaseAvgHTML += `
                 <tr>
@@ -2824,7 +3086,26 @@
                 </tr>
             `;
         });
+        cachedPhaseAvgNumbers = phaseAvgNums;
+
+        let nationalAvgPerPhase = totalNationalEvaluatedCount > 0 ? (totalNationalScoreSum / totalNationalEvaluatedCount).toFixed(1) : "0.0";
+        let nationalPctOverall = TOTAL_ALL_PHASES_MAX > 0 ? Math.round((sumPhaseAverages / TOTAL_ALL_PHASES_MAX) * 100) : 0;
+
         document.getElementById('phaseAverageTableBody').innerHTML = phaseAvgHTML;
+        const phaseFootEl = document.getElementById('phaseAverageTableFoot');
+        if (phaseFootEl) {
+            phaseFootEl.innerHTML = `
+                <tr>
+                    <td>Rata-Rata Keseluruhan Nasional / Fase</td>
+                    <td style="text-align: center;">${TOTAL_ALL_PHASES_MAX} Poin (10 Fase)</td>
+                    <td style="text-align: center; color: var(--primary);">${nationalAvgPerPhase} Poin / Fase</td>
+                    <td style="text-align: center; color: var(--primary);">${nationalPctOverall}% Capaian</td>
+                </tr>
+            `;
+        }
+
+        document.getElementById('statNationalAvgOverall').innerText = `${nationalAvgPerPhase} Poin`;
+        document.getElementById('statNationalPctBadge').innerText = `${nationalPctOverall}% Capaian`;
 
         storeScoreArray.sort((a, b) => b.score - a.score);
         let top10TableHTML = "";
@@ -2833,17 +3114,19 @@
                 <tr>
                     <td style="text-align: center; font-weight: bold;">Peringkat ${idx + 1}</td>
                     <td style="font-weight: 600;">${item.store}</td>
-                    <td style="text-align: center;">${item.staffDone} / ${item.totalStaff} Tuntas</td>
-                    <td style="text-align: center; font-weight: bold; color: var(--primary);">${item.score} Poin</td>
+                    <td style="text-align: center;">${item.staffDone} / ${item.totalStaff} SA</td>
+                    <td style="text-align: center; font-weight: bold; color: var(--primary);">
+                        ${item.score.toFixed(1)} Poin <span class="table-pct-pill">${item.achPct}%</span>
+                    </td>
                 </tr>
             `;
         });
-        leaderboardTableBody.innerHTML = top10TableHTML || `<tr><td colspan="4" style="text-align: center;">Belum terdapat data skor pada periode ini.</td></tr>`;
+        leaderboardTableBody.innerHTML = top10TableHTML || `<tr><td colspan="4" style="text-align: center;">Belum terdapat data capaian pada periode ini.</td></tr>`;
 
         document.getElementById('statTotalStores').innerText = allStores.length;
         document.getElementById('statCompletedStores').innerText = completedStoresCount;
         document.getElementById('statUnstartedStores').innerText = unstartedStoresCount;
-        document.getElementById('statActiveStores').innerText = `${activeStoresCount} Gerai`;
+        document.getElementById('statActiveStores').innerText = `${activeStoresCount} Store`;
 
         if (allStoresChart) {
             allStoresChart.data.datasets[0].data = [completedStoresCount, inProgressStoresCount, unstartedStoresCount];
@@ -2853,6 +3136,7 @@
             phaseDoughnutChart.data.datasets[0].data = phasePercentages;
             phaseDoughnutChart.update();
         }
+        applyChartThemeColors();
     }
 
     function exportFullNationalPPT() {
@@ -2878,7 +3162,7 @@
                 return item.store && item.store.trim().toLowerCase() === storeName.toLowerCase() && itemMonth === selectedMonthYear && jenisSesi === "Coaching";
             });
 
-            let completedStaffCount = 0, totalAccumulatedPerStaff = 0, activeStaffInStore = 0;
+            let completedStaffCount = 0, totalAccumulatedPerStaff = 0, totalEvaluatedPhasesInStore = 0, totalActiveMaxInStore = 0;
 
             storeStaff.forEach(emp => {
                 let empHist = storeHistory.filter(item => item.staffName && item.staffName.toLowerCase() === emp.name.trim().toLowerCase());
@@ -2886,20 +3170,25 @@
                 empHist.forEach(h => { if (h.phaseName) empPhaseScores[h.phaseName] = Number(h.totalScore || 0); });
                 let uniquePhases = Object.keys(empPhaseScores).length;
                 let empScore = Object.values(empPhaseScores).reduce((a, b) => a + b, 0);
+                let empMaxSum = Object.keys(empPhaseScores).reduce((s, k) => s + (PHASE_MAX_MAP[k] || 0), 0);
 
-                let cappedEmp = Math.min(empScore, 108);
-                totalAccumulatedPerStaff += cappedEmp;
-                if (cappedEmp > 0) activeStaffInStore++;
+                let cappedEmp = Math.min(empScore, TOTAL_ALL_PHASES_MAX);
+                if (uniquePhases > 0) {
+                    totalAccumulatedPerStaff += cappedEmp;
+                    totalEvaluatedPhasesInStore += uniquePhases;
+                    totalActiveMaxInStore += empMaxSum;
+                }
                 if (uniquePhases >= totalPhasesCount) completedStaffCount++;
             });
 
-            let avgStoreScore = activeStaffInStore > 0 ? Math.round(totalAccumulatedPerStaff / activeStaffInStore) : 0;
+            let avgStorePerPhase = totalEvaluatedPhasesInStore > 0 ? Number((totalAccumulatedPerStaff / totalEvaluatedPhasesInStore).toFixed(1)) : 0;
+            let storeAchPct = totalActiveMaxInStore > 0 ? Math.round((totalAccumulatedPerStaff / totalActiveMaxInStore) * 100) : 0;
 
             if (storeHistory.length > 0) {
                 activeStoresCount++;
-                storeScoreArray.push({ store: storeName, score: avgStoreScore, staffDone: completedStaffCount, totalStaff: totalStaffCount });
+                storeScoreArray.push({ store: storeName, score: avgStorePerPhase, achPct: storeAchPct, staffDone: completedStaffCount, totalStaff: totalStaffCount });
             } else {
-                storeScoreArray.push({ store: storeName, score: 0, staffDone: 0, totalStaff: totalStaffCount });
+                storeScoreArray.push({ store: storeName, score: 0, achPct: 0, staffDone: 0, totalStaff: totalStaffCount });
             }
             
             if (storeHistory.length === 0) unstartedStoresCount++;
@@ -2909,45 +3198,78 @@
 
         storeScoreArray.sort((a, b) => b.score - a.score);
 
+        let phaseScoresSum = {}, phaseCounts = {};
+        let totalNationalScoreSum = 0;
+        let totalNationalEvaluatedCount = 0;
+
+        globalHistoryData.forEach(item => {
+            let cleanDate = item.coachingDate ? item.coachingDate.slice(0, 10) : "";
+            let itemMonth = cleanDate ? cleanDate.slice(0, 7) : "";
+            let jenisSesi = item.jenisSesi || "Coaching";
+            if (itemMonth === selectedMonthYear && jenisSesi === "Coaching" && item.phaseName) {
+                let scVal = Number(item.totalScore || 0);
+                if (!phaseScoresSum[item.phaseName]) { phaseScoresSum[item.phaseName] = 0; phaseCounts[item.phaseName] = 0; }
+                phaseScoresSum[item.phaseName] += scVal;
+                phaseCounts[item.phaseName]++;
+                totalNationalScoreSum += scVal;
+                totalNationalEvaluatedCount++;
+            }
+        });
+
+        let sumPhaseAverages = 0;
+        Object.keys(phasesData).forEach(pName => {
+            let totalS = phaseScoresSum[pName] || 0;
+            let count = phaseCounts[pName] || 0;
+            let avgNum = count > 0 ? Number((totalS / count).toFixed(1)) : 0;
+            sumPhaseAverages += avgNum;
+        });
+
+        let nationalAvgPerPhase = totalNationalEvaluatedCount > 0 ? (totalNationalScoreSum / totalNationalEvaluatedCount).toFixed(1) : "0.0";
+        let nationalPctOverall = TOTAL_ALL_PHASES_MAX > 0 ? Math.round((sumPhaseAverages / TOTAL_ALL_PHASES_MAX) * 100) : 0;
+
         // SLIDE 1: COVER
         let slideCover = pptx.addSlide();
         slideCover.background = { color: "1E3A8A" };
-        slideCover.addText("LAPORAN EKSEKUTIF KOMPETENSI & KINERJA NASIONAL", { x: 0.5, y: 1.5, w: 9.0, h: 0.8, fontSize: 22, bold: true, color: "FFFFFF" });
-        slideCover.addText("Digimap Retail Competency & Coaching Portal", { x: 0.5, y: 2.3, w: 9.0, h: 0.5, fontSize: 15, color: "BAE6FD" });
-        slideCover.addText(`Periode Laporan: ${selectedMonthYear}   |   Cakupan: ${allStores.length} Gerai Nasional`, { x: 0.5, y: 4.2, w: 9.0, h: 0.5, fontSize: 12, color: "E0F2FE", italic: true });
+        slideCover.addText("SALES ASSOCIATE ASSESSMENT", { x: 0.5, y: 1.5, w: 9.0, h: 0.8, fontSize: 24, bold: true, color: "FFFFFF" });
+        slideCover.addText("Pemantauan Progres Coaching & Kesiapan SA", { x: 0.5, y: 2.3, w: 9.0, h: 0.5, fontSize: 15, color: "BAE6FD" });
+        slideCover.addText(`Periode Laporan: ${selectedMonthYear}   |   Cakupan: ${allStores.length} Store Nasional`, { x: 0.5, y: 4.2, w: 9.0, h: 0.5, fontSize: 12, color: "E0F2FE", italic: true });
 
         // SLIDE 2: IKHTISAR NASIONAL
         let slideSummary = pptx.addSlide();
-        slideSummary.addText("1. Ikhtisar Performa & Kepatuhan Nasional", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "1E3A8A" });
+        slideSummary.addText("1. Ikhtisar Progres & Capaian Nasional", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "1E3A8A" });
         
         let summaryTableRows = [
             [
-                { text: "Indikator Kinerja Nasional", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF" } },
+                { text: "Indikator Progres Nasional", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF" } },
                 { text: "Capaian", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } }
             ],
-            [ { text: "Total Gerai Terdaftar", options: { fontSize: 12 } }, { text: `${allStores.length} Gerai`, options: { fontSize: 12, align: "center", bold: true } } ],
-            [ { text: "Gerai Tuntas (100%)", options: { fontSize: 12 } }, { text: `${completedStoresCount} Gerai`, options: { fontSize: 12, align: "center", bold: true, color: "059669" } } ],
-            [ { text: "Gerai Dalam Proses", options: { fontSize: 12 } }, { text: `${inProgressStoresCount} Gerai`, options: { fontSize: 12, align: "center", bold: true, color: "2563EB" } } ],
-            [ { text: "Gerai Belum Terjadwal", options: { fontSize: 12 } }, { text: `${unstartedStoresCount} Gerai`, options: { fontSize: 12, align: "center", bold: true, color: "E11D48" } } ],
-            [ { text: "Gerai Aktif Evaluasi", options: { fontSize: 12 } }, { text: `${activeStoresCount} Gerai`, options: { fontSize: 12, align: "center", bold: true, color: "0284C7" } } ]
+            [ { text: "Total Store Terdaftar", options: { fontSize: 12 } }, { text: `${allStores.length} Store`, options: { fontSize: 12, align: "center", bold: true } } ],
+            [ { text: "Store Tuntas (100%)", options: { fontSize: 12 } }, { text: `${completedStoresCount} Store`, options: { fontSize: 12, align: "center", bold: true, color: "059669" } } ],
+            [ { text: "Store Dalam Proses", options: { fontSize: 12 } }, { text: `${inProgressStoresCount} Store`, options: { fontSize: 12, align: "center", bold: true, color: "2563EB" } } ],
+            [ { text: "Store Menunggu Sesi", options: { fontSize: 12 } }, { text: `${unstartedStoresCount} Store`, options: { fontSize: 12, align: "center", bold: true, color: "E11D48" } } ],
+            [ { text: "Store Aktif Coaching", options: { fontSize: 12 } }, { text: `${activeStoresCount} Store`, options: { fontSize: 12, align: "center", bold: true, color: "0284C7" } } ],
+            [ { text: "Rata-Rata Capaian / Fase", options: { fontSize: 12, bold: true } }, { text: `${nationalAvgPerPhase} Poin (${nationalPctOverall}% Capaian)`, options: { fontSize: 12, align: "center", bold: true, color: "1E3A8A" } } ]
         ];
 
         slideSummary.addTable(summaryTableRows, {
-            x: 1.0, y: 1.2, w: 7.5,
-            colW: [4.5, 3.0],
+            x: 1.0, y: 1.1, w: 7.5,
+            colW: [4.3, 3.2],
             border: { pt: 0.5, color: "CBD5E1" }
         });
+        slideSummary.addText("Catatan: Rata-rata capaian per fase dihitung dari SA yang sudah mengikuti sesi pada periode berjalan.", {
+            x: 1.0, y: 4.55, w: 7.5, h: 0.4, fontSize: 10, color: "475569", italic: true
+        });
 
-        // SLIDE 3: PERINGKAT TOP 10
+        // SLIDE 3: TOP 10 STORE
         let slideLeaderboard = pptx.addSlide();
-        slideLeaderboard.addText("2. Peringkat 10 Gerai Terbaik (Nasional)", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "1E3A8A" });
+        slideLeaderboard.addText("2. 10 Store dengan Rata-Rata Capaian per Fase Tertinggi", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "1E3A8A" });
 
         let top10TableRows = [
             [
                 { text: "Peringkat", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
-                { text: "Nama Gerai", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF" } },
-                { text: "Karyawan Tuntas / Total", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
-                { text: "Rata-Rata Skor", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } }
+                { text: "Nama Store", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF" } },
+                { text: "SA Tuntas / Total", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
+                { text: "Rata-Rata / Fase", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } }
             ]
         ];
 
@@ -2955,41 +3277,24 @@
             top10TableRows.push([
                 { text: `#${idx + 1}`, options: { fontSize: 9, align: "center", bold: true } },
                 { text: item.store, options: { fontSize: 9, bold: true } },
-                { text: `${item.staffDone} / ${item.totalStaff}`, options: { fontSize: 9, align: "center" } },
-                { text: `${item.score} Poin`, options: { fontSize: 9, align: "center", bold: true, color: "1E3A8A" } }
+                { text: `${item.staffDone} / ${item.totalStaff} SA`, options: { fontSize: 9, align: "center" } },
+                { text: `${item.score.toFixed(1)} Poin (${item.achPct}%)`, options: { fontSize: 9, align: "center", bold: true, color: "1E3A8A" } }
             ]);
         });
 
         slideLeaderboard.addTable(top10TableRows, {
             x: 0.5, y: 1.1, w: 9.0,
-            colW: [1.3, 3.7, 2.2, 1.8],
+            colW: [1.2, 3.6, 2.0, 2.2],
             border: { pt: 0.5, color: "CBD5E1" }
         });
 
-        // SLIDE 4: INDEKS RATA-RATA NASIONAL PER MODUL
+        // SLIDE 4: INDEKS RATA-RATA NASIONAL PER FASE
         let slidePhase = pptx.addSlide();
-        slidePhase.addText("3. Indeks Rata-Rata Nasional per Modul Kompetensi", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "1E3A8A" });
-
-        let phaseMaxMap = {};
-        Object.keys(phasesData).forEach(pName => {
-            phaseMaxMap[pName] = phasesData[pName].reduce((sum, item) => sum + item.max, 0);
-        });
-
-        let phaseScoresSum = {}, phaseCounts = {};
-        globalHistoryData.forEach(item => {
-            let cleanDate = item.coachingDate ? item.coachingDate.slice(0, 10) : "";
-            let itemMonth = cleanDate ? cleanDate.slice(0, 7) : "";
-            let jenisSesi = item.jenisSesi || "Coaching";
-            if (itemMonth === selectedMonthYear && jenisSesi === "Coaching" && item.phaseName) {
-                if (!phaseScoresSum[item.phaseName]) { phaseScoresSum[item.phaseName] = 0; phaseCounts[item.phaseName] = 0; }
-                phaseScoresSum[item.phaseName] += Number(item.totalScore || 0);
-                phaseCounts[item.phaseName]++;
-            }
-        });
+        slidePhase.addText("3. Indeks Rata-Rata Nasional per Fase Kompetensi", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "1E3A8A" });
 
         let phaseTableRows = [
             [
-                { text: "Modul Kompetensi", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF" } },
+                { text: "Fase Kompetensi", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF" } },
                 { text: "Bobot Maks", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
                 { text: "Rata-Rata Nasional", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
                 { text: "Capaian (%)", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } }
@@ -2999,9 +3304,10 @@
         Object.keys(phasesData).forEach(pName => {
             let totalS = phaseScoresSum[pName] || 0;
             let count = phaseCounts[pName] || 0;
-            let avg = count > 0 ? (totalS / count).toFixed(1) : 0;
-            let maxP = phaseMaxMap[pName] || 0;
-            let pct = maxP > 0 ? Math.round((avg / maxP) * 100) : 0;
+            let avgNum = count > 0 ? Number((totalS / count).toFixed(1)) : 0;
+            let avg = avgNum.toFixed(1);
+            let maxP = PHASE_MAX_MAP[pName] || 0;
+            let pct = maxP > 0 ? Math.round((avgNum / maxP) * 100) : 0;
 
             phaseTableRows.push([
                 { text: pName, options: { fontSize: 8.5 } },
@@ -3011,15 +3317,22 @@
             ]);
         });
 
+        phaseTableRows.push([
+            { text: "Rata-Rata Keseluruhan Nasional / Fase", options: { fontSize: 8.5, bold: true, fill: { color: "EFF6FF" } } },
+            { text: `${TOTAL_ALL_PHASES_MAX} Poin`, options: { fontSize: 8.5, align: "center", bold: true, fill: { color: "EFF6FF" } } },
+            { text: `${nationalAvgPerPhase} Poin`, options: { fontSize: 8.5, align: "center", bold: true, color: "1E3A8A", fill: { color: "EFF6FF" } } },
+            { text: `${nationalPctOverall}% Capaian`, options: { fontSize: 8.5, align: "center", bold: true, color: "1E3A8A", fill: { color: "EFF6FF" } } }
+        ]);
+
         slidePhase.addTable(phaseTableRows, {
-            x: 0.5, y: 1.1, w: 9.0,
+            x: 0.5, y: 1.05, w: 9.0,
             colW: [4.2, 1.4, 1.8, 1.6],
             border: { pt: 0.5, color: "CBD5E1" }
         });
 
         // SLIDE 5: CHART VISUALISASI NASIONAL
         let slideChart = pptx.addSlide();
-        slideChart.addText("4. Distribusi Status Penyelesaian Gerai Nasional", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "1E3A8A" });
+        slideChart.addText("4. Distribusi Progres Store Nasional", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "1E3A8A" });
         
         let chartCanvas = document.getElementById('allStoresChart');
         if (chartCanvas) {
@@ -3027,24 +3340,15 @@
             slideChart.addImage({ data: chartImgData, x: 1.5, y: 1.1, w: 7.0, h: 3.6 });
         }
 
-        // SLIDE TRAINER HO (HANYA DISERTAKAN JIKA MODE ADMIN AKTIF)
+        // SLIDE WILAYAH (HANYA DISERTAKAN JIKA MODE ADMIN AKTIF)
         if (isAuditorMode) {
             let trainerMap = {};
             allStores.forEach(storeName => {
                 let storeStaff = masterEmployees.filter(emp => emp.store && emp.store.trim().toLowerCase() === storeName.toLowerCase());
-                let trainerHO = "Unassigned";
+                let trainerTeam = "Menunggu Penugasan";
                 if (storeStaff.length > 0) {
-                    let empObj = storeStaff[0];
-                    let rawTrainer = empObj['Trainer HO'] || empObj['trainerHO'] || empObj['Trainer_HO'];
-                    if (!rawTrainer) {
-                        for (let key in empObj) {
-                            if (key.replace(/[\s_]/g, "").toLowerCase() === "trainerho") {
-                                rawTrainer = empObj[key];
-                                break;
-                            }
-                        }
-                    }
-                    if (rawTrainer && String(rawTrainer).trim() !== "") trainerHO = String(rawTrainer).trim();
+                    let rawTrainer = extractRawTrainerFromEmp(storeStaff[0]);
+                    if (rawTrainer) trainerTeam = formatTrainerTeamLabel(rawTrainer);
                 }
                 
                 let storeHistory = globalHistoryData.filter(item => {
@@ -3054,7 +3358,7 @@
                     return item.store && item.store.trim().toLowerCase() === storeName.toLowerCase() && itemMonth === selectedMonthYear && jenisSesi === "Coaching";
                 });
 
-                let completedStaffCount = 0, totalStoreScore = 0, activeStaffInStore = 0;
+                let completedStaffCount = 0, totalStoreScore = 0, totalStoreEvaluatedPhases = 0, totalStoreActiveMax = 0;
 
                 storeStaff.forEach(emp => {
                     let empHist = storeHistory.filter(item => item.staffName && item.staffName.toLowerCase() === emp.name.trim().toLowerCase());
@@ -3062,70 +3366,75 @@
                     empHist.forEach(h => { if (h.phaseName) empPhases[h.phaseName] = Number(h.totalScore || 0); });
                     let uniquePhases = Object.keys(empPhases).length;
                     let empScore = Object.values(empPhases).reduce((a, b) => a + b, 0);
-                    let capped = Math.min(empScore, 108);
-                    totalStoreScore += capped;
-                    if (capped > 0) activeStaffInStore++;
+                    let empMaxSum = Object.keys(empPhases).reduce((s, k) => s + (PHASE_MAX_MAP[k] || 0), 0);
+                    let capped = Math.min(empScore, TOTAL_ALL_PHASES_MAX);
+                    if (uniquePhases > 0) {
+                        totalStoreScore += capped;
+                        totalStoreEvaluatedPhases += uniquePhases;
+                        totalStoreActiveMax += empMaxSum;
+                    }
                     if (uniquePhases >= totalPhasesCount) completedStaffCount++;
                 });
 
-                if (!trainerMap[trainerHO]) {
-                    trainerMap[trainerHO] = { stores: 0, totalStaff: 0, completedStaff: 0, sumScores: 0, activeStaffInStore: 0 };
+                if (!trainerMap[trainerTeam]) {
+                    trainerMap[trainerTeam] = { stores: 0, totalStaff: 0, completedStaff: 0, sumScores: 0, sumEvaluatedPhases: 0, sumActiveMax: 0 };
                 }
-                trainerMap[trainerHO].stores++;
-                trainerMap[trainerHO].totalStaff += storeStaff.length;
-                trainerMap[trainerHO].completedStaff += completedStaffCount;
-                trainerMap[trainerHO].sumScores += totalStoreScore;
-                trainerMap[trainerHO].activeStaffInStore += activeStaffInStore;
+                trainerMap[trainerTeam].stores++;
+                trainerMap[trainerTeam].totalStaff += storeStaff.length;
+                trainerMap[trainerTeam].completedStaff += completedStaffCount;
+                trainerMap[trainerTeam].sumScores += totalStoreScore;
+                trainerMap[trainerTeam].sumEvaluatedPhases += totalStoreEvaluatedPhases;
+                trainerMap[trainerTeam].sumActiveMax += totalStoreActiveMax;
             });
 
             let slideTrainer = pptx.addSlide();
-            slideTrainer.addText("5. Rekapitulasi & Perbandingan Kinerja Trainer HO", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "1E3A8A" });
+            slideTrainer.addText("5. Rekap Progres Coaching & Assessment Wilayah", { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "1E3A8A" });
             
             let trainerTableRows = [
                 [
-                    { text: "Nama Trainer HO", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF" } },
-                    { text: "Gerai", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
-                    { text: "Total Tim", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
-                    { text: "Tuntas", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
-                    { text: "Rata-Rata Skor", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
-                    { text: "Kepatuhan", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } }
+                    { text: "Tim Pembina Wilayah", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF" } },
+                    { text: "Store", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
+                    { text: "Total SA", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
+                    { text: "SA Tuntas", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
+                    { text: "Rata-Rata / Fase", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
+                    { text: "Progres Tuntas", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } }
                 ]
             ];
 
-            Object.keys(trainerMap).forEach(trName => {
+            Object.keys(trainerMap).sort().forEach(trName => {
                 let d = trainerMap[trName];
-                let divisor = d.activeStaffInStore > 0 ? d.activeStaffInStore : 1;
-                let avgSc = Math.round(d.sumScores / divisor);
+                let avgPerPhaseStr = d.sumEvaluatedPhases > 0 ? (d.sumScores / d.sumEvaluatedPhases).toFixed(1) : "0.0";
+                let achPct = d.sumActiveMax > 0 ? Math.round((d.sumScores / d.sumActiveMax) * 100) : 0;
                 let compRate = d.totalStaff > 0 ? Math.round((d.completedStaff / d.totalStaff) * 100) : 0;
                 trainerTableRows.push([
                     { text: trName, options: { fontSize: 9, bold: true } },
                     { text: `${d.stores}`, options: { fontSize: 9, align: "center" } },
                     { text: `${d.totalStaff}`, options: { fontSize: 9, align: "center" } },
                     { text: `${d.completedStaff}`, options: { fontSize: 9, align: "center", bold: true, color: "059669" } },
-                    { text: `${avgSc} Poin`, options: { fontSize: 9, align: "center", bold: true } },
+                    { text: `${avgPerPhaseStr} Poin (${achPct}%)`, options: { fontSize: 9, align: "center", bold: true } },
                     { text: `${compRate}%`, options: { fontSize: 9, align: "center", bold: true, color: "1E3A8A" } }
                 ]);
             });
 
             slideTrainer.addTable(trainerTableRows, {
                 x: 0.5, y: 1.1, w: 9.0,
-                colW: [2.5, 1.1, 1.2, 1.3, 1.4, 1.5],
+                colW: [2.7, 0.8, 1.0, 1.1, 1.9, 1.5],
                 border: { pt: 0.5, color: "CBD5E1" }
             });
         }
 
-        // SLIDE TERAKHIR: REKAPITULASI SELURUH GERAI
+        // SLIDE TERAKHIR: REKAPITULASI SELURUH STORE
         let slideStores = pptx.addSlide();
         let storeSlideNum = isAuditorMode ? "6" : "5";
-        slideStores.addText(`${storeSlideNum}. Rekapitulasi Progres Seluruh Gerai Nasional`, { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "1E3A8A" });
+        slideStores.addText(`${storeSlideNum}. Rekapitulasi Progres Seluruh Store Nasional`, { x: 0.5, y: 0.4, w: 9.0, h: 0.5, fontSize: 18, bold: true, color: "1E3A8A" });
 
         let storeTableRows = [
             [
-                { text: "Nama Gerai", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF" } },
-                { text: "Jumlah Tim", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
-                { text: "Tuntas", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
-                { text: "Rata-Rata Skor", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
-                { text: "Kepatuhan (%)", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } }
+                { text: "Nama Store", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF" } },
+                { text: "Jumlah SA", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
+                { text: "SA Tuntas", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
+                { text: "Rata-Rata / Fase", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } },
+                { text: "Progres (%)", options: { bold: true, fill: { color: "1E3A8A" }, color: "FFFFFF", align: "center" } }
             ]
         ];
 
@@ -3138,7 +3447,7 @@
                 return item.store && item.store.trim().toLowerCase() === storeName.toLowerCase() && itemMonth === selectedMonthYear && jenisSesi === "Coaching";
             });
 
-            let completedStaffCount = 0, totalStoreScore = 0, activeStaffInStore = 0;
+            let completedStaffCount = 0, totalStoreScore = 0, totalStoreEvaluatedPhases = 0, totalStoreActiveMax = 0;
 
             storeStaff.forEach(emp => {
                 let empHist = storeHistory.filter(item => item.staffName && item.staffName.toLowerCase() === emp.name.trim().toLowerCase());
@@ -3146,32 +3455,37 @@
                 empHist.forEach(h => { if (h.phaseName) empPhases[h.phaseName] = Number(h.totalScore || 0); });
                 let uniquePhases = Object.keys(empPhases).length;
                 let empScore = Object.values(empPhases).reduce((a, b) => a + b, 0);
-                let capped = Math.min(empScore, 108);
-                totalStoreScore += capped;
-                if (capped > 0) activeStaffInStore++;
+                let empMaxSum = Object.keys(empPhases).reduce((s, k) => s + (PHASE_MAX_MAP[k] || 0), 0);
+                let capped = Math.min(empScore, TOTAL_ALL_PHASES_MAX);
+                if (uniquePhases > 0) {
+                    totalStoreScore += capped;
+                    totalStoreEvaluatedPhases += uniquePhases;
+                    totalStoreActiveMax += empMaxSum;
+                }
                 if (uniquePhases >= totalPhasesCount) completedStaffCount++;
             });
 
-            let avgSc = activeStaffInStore > 0 ? Math.round(totalStoreScore / activeStaffInStore) : 0;
+            let avgPerPhaseStr = totalStoreEvaluatedPhases > 0 ? (totalStoreScore / totalStoreEvaluatedPhases).toFixed(1) : "0.0";
+            let achPct = totalStoreActiveMax > 0 ? Math.round((totalStoreScore / totalStoreActiveMax) * 100) : 0;
             let pct = storeStaff.length > 0 ? Math.round((completedStaffCount / storeStaff.length) * 100) : 0;
 
             storeTableRows.push([
                 { text: storeName, options: { fontSize: 8.5 } },
                 { text: `${storeStaff.length}`, options: { fontSize: 8.5, align: "center" } },
                 { text: `${completedStaffCount}/${storeStaff.length}`, options: { fontSize: 8.5, align: "center" } },
-                { text: `${avgSc} Poin`, options: { fontSize: 8.5, align: "center", bold: true } },
+                { text: `${avgPerPhaseStr} Poin (${achPct}%)`, options: { fontSize: 8.5, align: "center", bold: true } },
                 { text: `${pct}%`, options: { fontSize: 8.5, align: "center", bold: true, color: pct >= 80 ? "059669" : "1E3A8A" } }
             ]);
         });
 
         slideStores.addTable(storeTableRows, {
             x: 0.5, y: 1.1, w: 9.0,
-            colW: [3.8, 1.2, 1.4, 1.3, 1.3],
+            colW: [3.6, 1.1, 1.3, 1.8, 1.2],
             border: { pt: 0.5, color: "CBD5E1" },
             autoPage: true
         });
 
-        pptx.writeFile({ fileName: `Laporan_Eksekutif_Digimap_${selectedMonthYear}.pptx` }).then(() => {
+        pptx.writeFile({ fileName: `Sales_Associate_Assessment_${selectedMonthYear}.pptx` }).then(() => {
             alert("✅ Laporan presentasi PowerPoint (.pptx) berhasil diunduh.");
         }).catch(err => {
             alert("Gagal mengunduh presentasi: " + err);
